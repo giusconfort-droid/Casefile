@@ -214,7 +214,7 @@ body.app { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-heigh
 .tabs a { padding: 0.35rem 0.8rem; border-radius: 4px; color: var(--ink); text-decoration: none; border: 1px solid transparent; }
 .tabs a[aria-current="page"] { background: var(--surface); border-color: var(--line); font-weight: 600; }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem 1.4rem; margin-bottom: 1.25rem; overflow-x: auto; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem 1.4rem; margin-bottom: 1.25rem; overflow-x: auto; }
 .card.narrow { max-width: 40rem; }
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
@@ -289,3 +289,4 @@ th.r:last-child, td.r:last-child { padding-right: 0; }
 .store .plans { margin-bottom: 1.5rem; }
 .store-desc { flex: 1; }
 .rows + form:not(.inline-form), .inline-form + p { margin-top: 1rem; }
+.wrap { overflow-wrap: anywhere; }

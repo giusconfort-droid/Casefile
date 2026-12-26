@@ -10,7 +10,7 @@
       <% for (const m of members) { %>
         <tr class="<%= m.active ? '' : 'is-done' %>">
           <td><%= m.name %></td>
-          <td><%= m.email %></td>
+          <td class="wrap"><%= m.email %></td>
           <td><%= roleLabel(m.role) %><%= m.active ? '' : ' (disattivato)' %></td>
           <td class="r">
             <% if (user.role === 'owner' && m.role !== 'owner') { %>
