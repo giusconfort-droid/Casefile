@@ -283,3 +283,9 @@ th.r:last-child, td.r:last-child { padding-right: 0; }
   .band { padding: 1.75rem 1.25rem; }
   .pub-header nav a[href="/#pricing"] { display: none; }
 }
+
+/* storefront */
+.store { max-width: 62rem; margin: 0 auto; padding: 3rem 1.5rem; }
+.store .plans { margin-bottom: 1.5rem; }
+.store-desc { flex: 1; }
+.rows + form:not(.inline-form), .inline-form + p { margin-top: 1rem; }

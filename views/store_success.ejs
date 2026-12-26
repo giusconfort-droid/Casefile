@@ -1,0 +1,12 @@
+<%- include('partials/pub_top', { title: store.firm_name }) %>
+<section class="store">
+  <% if (paid) { %>
+    <h1>Pagamento ricevuto</h1>
+    <p>Grazie. <%= store.firm_name %> ha ricevuto il tuo pagamento.</p>
+  <% } else { %>
+    <h1>Pagamento in elaborazione</h1>
+    <p>Alcuni metodi di pagamento richiedono qualche giorno per la conferma. Non serve pagare di nuovo.</p>
+  <% } %>
+  <p><a class="btn btn-ghost" href="/store/<%= store.account_id %>">Torna alla vetrina</a></p>
+</section>
+<%- include('partials/pub_bottom') %>

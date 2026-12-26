@@ -80,6 +80,18 @@ CREATE TABLE IF NOT EXISTS notes (
   body TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- Stripe Connect: one connected account per firm, plus its platform subscription.
+CREATE TABLE IF NOT EXISTS connect_accounts (
+  firm_id INTEGER PRIMARY KEY REFERENCES firms(id),
+  account_id TEXT NOT NULL UNIQUE,
+  subscription_id TEXT,
+  subscription_status TEXT,
+  subscription_price_id TEXT,
+  subscription_quantity INTEGER,
+  subscription_ends_at TEXT,
+  subscription_paused INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE INDEX IF NOT EXISTS idx_clients_firm ON clients(firm_id);
 CREATE INDEX IF NOT EXISTS idx_matters_firm ON matters(firm_id, status);
 CREATE INDEX IF NOT EXISTS idx_deadlines_firm ON deadlines(firm_id, done, due_on);

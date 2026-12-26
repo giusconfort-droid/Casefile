@@ -1,0 +1,122 @@
+<%- include('partials/app_top', { title: 'Incassi' }) %>
+<% const owner = user.role === 'owner'; %>
+<header class="page-head">
+  <div>
+    <h1>Incassi</h1>
+    <p class="muted">Vendi servizi a prezzo fisso e ricevi i pagamenti sul conto dello studio, con Stripe.</p>
+  </div>
+  <% if (row) { %><a class="btn btn-ghost" href="/store/<%= row.account_id %>">Apri la vetrina</a><% } %>
+</header>
+<% if (missing.length && owner) { %>
+  <section class="card">
+    <h2>Configurazione da completare</h2>
+    <p>Per chi gestisce l'installazione: imposta queste variabili e riavvia l'app.</p>
+    <ul class="rows">
+      <% for (const m of missing) { %>
+        <li><span class="grow"><code><%= m.name %></code><small class="muted"><%= m.hint %></small></span></li>
+      <% } %>
+    </ul>
+  </section>
+<% } %>
+<% if (failed) { %>
+  <p class="flash flash-error" role="alert">Non riesco a leggere i dati da Stripe. Ricarica la pagina tra poco.</p>
+<% } %>
+
+<section class="card">
+  <h2>Registrazione</h2>
+  <% if (!row) { %>
+    <% if (owner) { %>
+      <p>Crea l'account con cui lo studio riceverà i pagamenti. I dati fiscali e il conto bancario li chiederà Stripe, non Casefile.</p>
+      <form class="inline-form" method="post" action="/app/connect/account">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label class="grow">Nome mostrato ai clienti
+          <input name="display_name" required maxlength="100" value="<%= firm.name %>">
+        </label>
+        <label class="grow">Email di contatto
+          <input type="email" name="contact_email" required maxlength="200" value="<%= user.email %>">
+        </label>
+        <button class="btn" type="submit">Crea account</button>
+      </form>
+    <% } else { %>
+      <p class="empty">Il titolare non ha ancora attivato gli incassi.</p>
+    <% } %>
+  <% } else if (status) { %>
+    <ul class="rows">
+      <li>
+        <span class="grow">Dati richiesti da Stripe</span>
+        <% if (status.requirementsStatus === 'past_due') { %><span class="tag tag-alert">da completare</span>
+        <% } else if (!status.onboardingComplete) { %><span class="tag tag-pending">da completare</span>
+        <% } else { %><span class="tag tag-open">completi</span><% } %>
+      </li>
+      <li>
+        <span class="grow">Pagamenti con carta</span>
+        <% if (status.readyToProcessPayments) { %><span class="tag tag-open">attivi</span>
+        <% } else { %><span class="tag tag-pending">non attivi</span><% } %>
+      </li>
+    </ul>
+    <% if (owner && !(status.onboardingComplete && status.readyToProcessPayments)) { %>
+      <% if (status.onboardingComplete) { %><p class="muted">Stripe sta verificando i dati. Ricarica la pagina per vedere lo stato aggiornato.</p><% } %>
+      <form method="post" action="/app/connect/onboard">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn" type="submit">Registrati per incassare</button>
+      </form>
+    <% } %>
+  <% } %>
+</section>
+
+<% if (row && status) { %>
+  <section class="card" id="prodotti">
+    <h2>Servizi in vetrina</h2>
+    <% if (!products.length) { %>
+      <p class="empty">Ancora nessun servizio. Aggiungi il primo, per esempio una consulenza di un'ora.</p>
+    <% } else { %>
+      <ul class="rows">
+        <% for (const p of products) { %>
+          <li>
+            <span class="grow"><%= p.name %><% if (p.description) { %><small class="muted"><%= p.description %></small><% } %></span>
+            <span class="nowrap"><%= p.default_price && p.default_price.unit_amount ? formatPrice(p.default_price) : 'Senza prezzo' %></span>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <% if (owner) { %>
+      <form class="inline-form" method="post" action="/app/connect/products">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label class="grow">Servizio <input name="name" required maxlength="200" placeholder="Consulenza di un'ora"></label>
+        <label class="grow">Descrizione <input name="description" maxlength="500"></label>
+        <label>Prezzo <input name="price" required inputmode="decimal" placeholder="150,00"></label>
+        <button class="btn" type="submit">Aggiungi servizio</button>
+      </form>
+    <% } %>
+    <p class="muted">Su ogni vendita Casefile trattiene il <%= feePercent.toLocaleString('it-IT') %>%. Le commissioni di Stripe sono a parte.</p>
+  </section>
+
+  <section class="card" id="abbonamento">
+    <h2>Abbonamento Incassi</h2>
+    <% if (subscribed) { %>
+      <p>
+        <% if (row.subscription_paused) { %><span class="tag tag-pending">in pausa</span>
+        <% } else if (['past_due', 'unpaid'].includes(row.subscription_status)) { %><span class="tag tag-alert">pagamento non riuscito</span>
+        <% } else { %><span class="tag tag-open">attivo</span><% } %>
+        <% if (row.subscription_ends_at) { %> Termina il <%= fmtDate(row.subscription_ends_at) %>.<% } %>
+      </p>
+      <% if (owner) { %>
+        <form method="post" action="/app/connect/portal">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn btn-ghost" type="submit">Gestisci abbonamento</button>
+        </form>
+      <% } %>
+    <% } else if (plan) { %>
+      <p><%= formatPrice(plan) %><%= plan.recurring && plan.recurring.interval === 'month' ? ' al mese' : '' %>, addebitati allo studio da Casefile.</p>
+      <% if (owner) { %>
+        <form method="post" action="/app/connect/subscribe">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn" type="submit">Abbonati</button>
+        </form>
+      <% } %>
+    <% } else { %>
+      <p class="empty">L'abbonamento non è ancora disponibile: il prezzo non è configurato.</p>
+    <% } %>
+  </section>
+<% } %>
+<%- include('partials/app_bottom') %>

@@ -5,6 +5,7 @@ const { openDb } = require('./db');
 const { PLANS } = require('./plans');
 const { hashPassword, verifyPassword } = require('./passwords');
 const { createStripeClient, verifyWebhookSignature } = require('./stripe');
+const { createConnect } = require('./connect');
 
 const SESSION_DAYS = 14;
 const STATUSES = ['open', 'pending', 'closed'];
@@ -76,6 +77,7 @@ function createApp(opts = {}) {
     : null;
   const planForPrice = (priceId) => Object.keys(billing.prices).find((k) => billing.prices[k] === priceId) || null;
   const app = express();
+  const baseUrl = (req) => appUrl || `${req.protocol}://${req.get('host')}`;
   app.locals.db = db;
   app.disable('x-powered-by');
   if (trustProxy) app.set('trust proxy', 1);
@@ -99,7 +101,7 @@ function createApp(opts = {}) {
 
   app.use((req, res, next) => {
     res.set({
-      'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com; base-uri 'none'",
+      'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com https://connect.stripe.com; base-uri 'none'",
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'same-origin',
@@ -139,6 +141,12 @@ function createApp(opts = {}) {
     if (subscriptionId) applySubscription(await billing.client.getSubscription(subscriptionId));
     res.json({ received: true });
   });
+
+  // ---- Stripe Connect (src/connect.js) -----------------------------------
+  const connect = createConnect({
+    db, config: { currency, ...opts.connect }, flash, baseUrl, requireOwner, parseMoney,
+  });
+  connect.mountWebhooks(app); // raw body too
 
   app.use(express.urlencoded({ extended: false, limit: '50kb' }));
 
@@ -219,6 +227,8 @@ function createApp(opts = {}) {
 
   // ---- public pages ------------------------------------------------------
   app.get('/', (req, res) => res.render('landing'));
+
+  connect.mountStore(app);
 
   app.get('/signup', (req, res) => {
     if (req.user) return res.redirect('/app');
@@ -684,7 +694,6 @@ function createApp(opts = {}) {
   });
 
   // plan & billing
-  const baseUrl = (req) => appUrl || `${req.protocol}://${req.get('host')}`;
   const billingDown = (req, res, err) => {
     console.error('Stripe request failed', err);
     flash(req, 'error', 'Impossibile contattare il servizio di pagamento. Nulla è stato modificato: riprova.');
@@ -750,6 +759,8 @@ function createApp(opts = {}) {
     } catch (err) { billingDown(req, res, err); }
   });
 
+  connect.mountApp(r);
+
   // account
   r.get('/account', (req, res) => res.render('account', { nav: 'account' }));
   r.post('/account/password', (req, res) => {
@@ -774,7 +785,7 @@ function createApp(opts = {}) {
     if (status >= 500) console.error(err);
     res.status(status).render('error', {
       status,
-      message: status >= 500 ? 'Si è verificato un errore da parte nostra. Riprova.' : err.message,
+      message: status >= 500 && !(err.expose && req.path.startsWith('/app')) ? 'Si è verificato un errore da parte nostra. Riprova.' : err.message,
     });
   });
 

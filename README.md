@@ -36,6 +36,11 @@ npm test
 | `STRIPE_WEBHOOK_SECRET` | | Segreto di firma del webhook (`whsec_...`) |
 | `STRIPE_PRICE_PRACTICE` | | ID del prezzo Stripe per il piano Team |
 | `STRIPE_PRICE_FIRM` | | ID del prezzo Stripe per il piano Studio |
+| `STRIPE_CONNECT_PRICE_ID` | | ID del prezzo ricorrente dell'abbonamento Incassi |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | | Segreto di firma della destinazione *thin* (account collegati) |
+| `STRIPE_CONNECT_BILLING_WEBHOOK_SECRET` | | Segreto di firma del webhook dell'abbonamento Incassi |
+| `STRIPE_CONNECT_COUNTRY` | `us` | Paese degli account collegati. **Per studi italiani imposta `it`**: non si cambia dopo la creazione |
+| `STRIPE_CONNECT_FEE_PERCENT` | `2` | Percentuale di ogni vendita trattenuta da Casefile (valore di esempio) |
 
 ## Pagamenti (Stripe)
 
@@ -66,11 +71,58 @@ Come si comporta:
   l'abbonamento viene disdetto, lo studio torna al piano Solo. I dati
   esistenti restano, ma i limiti di Solo valgono per tutto ciò che è nuovo.
 
+## Incassi degli studi (Stripe Connect)
+
+Dalla pagina Incassi uno studio crea il proprio account collegato, si registra
+su Stripe, aggiunge servizi a prezzo fisso e li vende su una vetrina pubblica
+(`/store/<account>`). Il codice, commentato passo per passo, è in
+`src/connect.js` e usa l'SDK ufficiale. Se manca una variabile, la pagina dice
+quale.
+
+Per configurarlo, prima in modalità di test:
+
+1. Attiva Connect nella dashboard di Stripe e imposta `STRIPE_SECRET_KEY`.
+2. Crea un prezzo ricorrente sull'account della piattaforma e mettilo in
+   `STRIPE_CONNECT_PRICE_ID`.
+3. In Developers > Webhooks aggiungi una destinazione verso
+   `<APP_URL>/webhooks/connect/accounts`: eventi da **Connected accounts**,
+   payload **Thin**, tipi `v2.core.account[requirements].updated` e
+   `v2.core.account[configuration.<tipo>].capability_status_updated` per
+   `merchant` e `customer`.
+4. Aggiungi una seconda destinazione verso `<APP_URL>/webhooks/connect/billing`:
+   eventi del tuo account, payload normale, tipi `customer.subscription.created`,
+   `.updated` e `.deleted`, `invoice.paid`, `payment_method.attached` e
+   `.detached`, `customer.updated`, `customer.tax_id.*`, `billing_portal.*`.
+5. Attiva il portale clienti nelle impostazioni di Billing.
+
+In locale, con la Stripe CLI, un terminale per ciascun webhook (ognuno stampa
+il proprio segreto `whsec_...`):
+
+```bash
+stripe listen --thin-events 'v2.core.account[requirements].updated,v2.core.account[configuration.merchant].capability_status_updated,v2.core.account[configuration.customer].capability_status_updated' --forward-thin-to localhost:3000/webhooks/connect/accounts
+```
+
+```bash
+stripe listen --forward-to localhost:3000/webhooks/connect/billing
+```
+
+Come si comporta:
+
+- Lo stato della registrazione è sempre letto da Stripe, mai salvato. Nel
+  database ci sono solo l'ID dell'account e lo stato dell'abbonamento.
+- La vetrina vende solo quando i pagamenti con carta sono attivi. Il prezzo è
+  riletto da Stripe a ogni acquisto.
+- Le vendite sono addebiti diretti: il venditore è lo studio.
+- L'abbonamento Incassi è registrato ma per ora non sblocca nessuna funzione.
+- Le vendite non vengono salvate in Casefile: si vedono nella dashboard Stripe
+  dello studio.
+
 ## Struttura
 
 - `server.js` avvia l'app; `src/app.js` contiene tutte le rotte.
 - `src/db.js` è lo schema, `src/plans.js` limiti e prezzi dei piani,
-  `src/stripe.js` le chiamate a Stripe e il controllo della firma dei webhook.
+  `src/stripe.js` le chiamate a Stripe per i piani e il controllo della firma dei
+  webhook, `src/connect.js` gli incassi degli studi.
 - `views/` sono i modelli EJS, `public/style.css` l'unico foglio di stile. Non
   c'è JavaScript nel browser.
 - I valori salvati nel database (stati `open`/`pending`/`closed`, ruoli
@@ -93,5 +145,6 @@ le immagini sono in `marketing/instagram/immagini/` e si rigenerano con
 - **Scalabilità.** Un solo processo e un solo file SQLite; il limite ai
   tentativi di accesso è in memoria.
 - Le date usano UTC: "in ritardo" scatta alla mezzanotte UTC.
-- I pagamenti sono verificati solo con un sostituto di Stripe nei test, non
-  ancora con il servizio reale.
+- I pagamenti sono provati sul servizio reale solo in modalità di test. Non sono
+  ancora provati una registrazione completata su Stripe, un pagamento portato a
+  termine e i webhook consegnati direttamente da Stripe.

@@ -1,0 +1,28 @@
+<%- include('partials/pub_top', { title: store.firm_name }) %>
+<section class="store">
+  <h1><%= store.firm_name %></h1>
+  <% if (!open) { %>
+    <p class="flash flash-note">Lo studio non può ancora ricevere pagamenti online.</p>
+  <% } %>
+  <% if (!products.length) { %>
+    <p class="empty">Al momento non ci sono servizi in vendita.</p>
+  <% } else { %>
+    <div class="plans">
+      <% for (const p of products) { %>
+        <article class="plan">
+          <h3><%= p.name %></h3>
+          <p class="price"><%= formatPrice(p.default_price) %></p>
+          <p class="store-desc"><%= p.description || '' %></p>
+          <% if (open) { %>
+            <form method="post" action="/store/<%= store.account_id %>/checkout">
+              <input type="hidden" name="product" value="<%= p.id %>">
+              <button class="btn" type="submit">Acquista</button>
+            </form>
+          <% } %>
+        </article>
+      <% } %>
+    </div>
+    <p class="muted">Il pagamento avviene sulla pagina sicura di Stripe.</p>
+  <% } %>
+</section>
+<%- include('partials/pub_bottom') %>
