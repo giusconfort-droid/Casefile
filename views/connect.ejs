@@ -7,7 +7,7 @@
   </div>
   <% if (row) { %><a class="btn btn-ghost" href="/store/<%= row.account_id %>">Apri la vetrina</a><% } %>
 </header>
-<% if (missing.length && owner) { %>
+<% if (missing.length && owner && showSetup) { %>
   <section class="card">
     <h2>Configurazione da completare</h2>
     <p>Per chi gestisce l'installazione: imposta queste variabili e riavvia l'app.</p>
@@ -24,7 +24,9 @@
 
 <section class="card">
   <h2>Registrazione</h2>
-  <% if (!row) { %>
+  <% if (!available && !showSetup) { %>
+    <p class="empty">Gli incassi online non sono ancora disponibili.</p>
+  <% } else if (!row) { %>
     <% if (owner) { %>
       <p>Crea l'account con cui lo studio riceverà i pagamenti. I dati fiscali e il conto bancario li chiederà Stripe, non Casefile.</p>
       <form class="inline-form" method="post" action="/app/connect/account">

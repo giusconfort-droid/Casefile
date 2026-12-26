@@ -62,11 +62,11 @@ function safeEqual(a, b) {
 }
 
 function createApp(opts = {}) {
-  const { dbPath = ':memory:', secureCookies = false, trustProxy = false, currency = 'EUR', appUrl = '' } = opts;
+  const { dbPath = ':memory:', secureCookies = false, trustProxy = false, currency = 'EUR', appUrl = '', production = false } = opts;
   const db = openDb(dbPath);
 
-  // Billing is live only when Stripe is fully configured; otherwise plan
-  // changes are immediate and free (demo mode).
+  // Billing is live only when Stripe is fully configured. Otherwise plan changes
+  // are immediate and free (demo mode), except in production, where they are off.
   const sc = opts.stripe || {};
   const billing = sc.webhookSecret && sc.prices?.practice && sc.prices?.firm && (sc.client || sc.secretKey)
     ? {
@@ -89,6 +89,7 @@ function createApp(opts = {}) {
   Object.assign(app.locals, {
     PLANS, STATUSES, PRACTICE_AREAS,
     billingLive: Boolean(billing),
+    billingDemo: !billing && !production,
     money: (cents) => moneyFmt.format((cents || 0) / 100),
     hours: (minutes) => ((minutes || 0) / 60).toLocaleString('it-IT', { maximumFractionDigits: 2 }),
     fmtDate: (iso) => (iso ? dateFmt.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)) : ''),
@@ -105,10 +106,17 @@ function createApp(opts = {}) {
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'same-origin',
+      ...(production ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
     });
     next();
   });
   app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: '1h' }));
+
+  // For the hosting platform: the process is up and the database answers.
+  app.get('/healthz', (req, res) => {
+    db.get('SELECT 1 FROM firms LIMIT 1');
+    res.json({ ok: true });
+  });
 
   // ---- Stripe webhook (needs the raw body, so it sits before the parsers) --
   // Events only tell us which subscription changed; the state we store always
@@ -144,7 +152,7 @@ function createApp(opts = {}) {
 
   // ---- Stripe Connect (src/connect.js) -----------------------------------
   const connect = createConnect({
-    db, config: { currency, ...opts.connect }, flash, baseUrl, requireOwner, parseMoney,
+    db, config: { currency, showSetup: !production, ...opts.connect }, flash, baseUrl, requireOwner, parseMoney,
   });
   connect.mountWebhooks(app); // raw body too
 
@@ -263,26 +271,31 @@ function createApp(opts = {}) {
     res.render('login', { error: null, email: '' });
   });
 
-  const attempts = new Map(); // ip -> { count, resetAt }; fine for a single process
+  // Failed logins per address, and per address and email; fine for a single process.
+  // The per-address limit is looser: behind a proxy or an office network many
+  // people can share one address.
+  const attempts = new Map(); // key -> { count, resetAt }
+  const LIMITS = { pair: 10, ip: 50 };
   app.post('/login', (req, res) => {
     const b = req.body || {};
     const email = str(b.email).toLowerCase();
     const now = Date.now();
-    const key = req.ip;
-    const entry = attempts.get(key);
-    if (entry && entry.resetAt < now) attempts.delete(key);
-    if ((attempts.get(key)?.count || 0) >= 10) {
+    for (const [k, v] of attempts) if (v.resetAt < now) attempts.delete(k);
+    const keys = { pair: `${req.ip} ${email}`, ip: req.ip };
+    if (Object.entries(keys).some(([kind, k]) => (attempts.get(k)?.count || 0) >= LIMITS[kind])) {
       return res.status(429).render('login', { error: 'Troppi tentativi. Riprova tra qualche minuto.', email });
     }
     const user = db.get('SELECT id, password_hash, active FROM users WHERE email = ?', email);
     const ok = verifyPassword(String(b.password ?? ''), user ? user.password_hash : DUMMY_HASH);
     if (!user || !ok || !user.active) {
-      const cur = attempts.get(key) || { count: 0, resetAt: now + 15 * 60e3 };
-      cur.count += 1;
-      attempts.set(key, cur);
+      for (const k of Object.values(keys)) {
+        const cur = attempts.get(k) || { count: 0, resetAt: now + 15 * 60e3 };
+        cur.count += 1;
+        attempts.set(k, cur);
+      }
       return res.status(401).render('login', { error: 'Email e password non corrispondono a un account attivo.', email });
     }
-    attempts.delete(key);
+    attempts.delete(keys.pair);
     startSession(res, user.id);
     res.redirect('/app');
   });
@@ -728,6 +741,7 @@ function createApp(opts = {}) {
       flash(req, 'error', `L'utilizzo attuale supera i limiti del piano ${plan.name} (${u.users} utenti, ${u.openMatters} pratiche aperte). Riduci prima l'utilizzo.`);
       return res.redirect('/app/billing');
     }
+    if (!billing && production) throw httpError(409, 'I piani a pagamento non sono ancora disponibili.');
     if (!billing) {
       db.run('UPDATE firms SET plan = ? WHERE id = ?', plan.id, req.firm.id);
       flash(req, 'ok', `Lo studio è ora sul piano ${plan.name}.`);

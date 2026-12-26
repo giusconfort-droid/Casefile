@@ -1,0 +1,30 @@
+# Blueprint per Render: https://dashboard.render.com > New > Blueprint
+# Il piano gratuito non basta: non ha un disco, e il database andrebbe perso a
+# ogni riavvio.
+services:
+  - type: web
+    name: casefile
+    runtime: node
+    region: frankfurt
+    plan: starter
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    disk:
+      name: dati
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/casefile.db
+      - key: CURRENCY
+        value: EUR
+      - key: STRIPE_CONNECT_COUNTRY
+        value: it
+      # Chiavi e segreti Stripe NON vanno qui: il repository è pubblico.
+      # Si aggiungono in Render, nella pagina Environment del servizio (vedi README).

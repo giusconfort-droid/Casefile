@@ -37,7 +37,6 @@ class ConfigError extends Error {
     const [name, hint] = SETTINGS[key];
     super(`Configurazione mancante: imposta la variabile ${name}, cioè ${hint}, e riavvia l'app.`);
     this.status = 503;
-    this.expose = true; // the message is meant for whoever runs the app
   }
 }
 
@@ -72,7 +71,8 @@ function createConnect({ db, config, flash, baseUrl, requireOwner, parseMoney })
 
   // Throws the helpful error above when a value is missing.
   const need = (key) => {
-    if (!config[key]) throw new ConfigError(key);
+    // The message is for whoever runs the app, so visitors see it only in development.
+    if (!config[key]) throw Object.assign(new ConfigError(key), { expose: Boolean(config.showSetup) });
     return config[key];
   };
 
@@ -312,7 +312,8 @@ function createConnect({ db, config, flash, baseUrl, requireOwner, parseMoney })
       }
 
       const row = rowForFirm(req.firm.id) || null;
-      const view = { nav: 'connect', row, missing, status: null, products: [], plan: null, failed: false, feePercent };
+      const view = { nav: 'connect', row, missing, status: null, products: [], plan: null, failed: false, feePercent,
+        showSetup: config.showSetup, available: Boolean(config.secretKey || config.client) };
       if (row && (config.secretKey || config.client)) {
         try {
           [view.status, view.products] = await Promise.all([getStatus(row.account_id), listProducts(row.account_id)]);

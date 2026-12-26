@@ -30,7 +30,7 @@ npm test
 | `PORT` | `3000` | Porta di ascolto |
 | `DATABASE_PATH` | `data/casefile.db` | File SQLite |
 | `CURRENCY` | `EUR` | Codice ISO della valuta per tariffe e importi |
-| `NODE_ENV` | | Con `production` i cookie sono `Secure` e si considera un proxy davanti all'app |
+| `NODE_ENV` | | Con `production` i cookie sono `Secure`, si considera un proxy davanti all'app e la modalità dimostrativa è disattivata |
 | `APP_URL` | host della richiesta | Indirizzo pubblico, usato nei link di ritorno da Stripe |
 | `STRIPE_SECRET_KEY` | | Chiave segreta Stripe (`sk_test_...` o `sk_live_...`) |
 | `STRIPE_WEBHOOK_SECRET` | | Segreto di firma del webhook (`whsec_...`) |
@@ -42,11 +42,36 @@ npm test
 | `STRIPE_CONNECT_COUNTRY` | `us` | Paese degli account collegati. **Per studi italiani imposta `it`**: non si cambia dopo la creazione |
 | `STRIPE_CONNECT_FEE_PERCENT` | `2` | Percentuale di ogni vendita trattenuta da Casefile (valore di esempio) |
 
+## Messa online
+
+`render.yaml` descrive il servizio per [Render](https://render.com): Node 22,
+Francoforte, 1 GB di disco per il database. Servono un piano a pagamento per il
+servizio e per il disco; il costo è mostrato prima della conferma.
+
+1. In Render scegli New > Blueprint, collega GitHub e seleziona questo
+   repository, ramo `main`. Conferma.
+2. Quando il servizio è attivo, apri il suo indirizzo `https://....onrender.com`
+   e crea uno studio di prova.
+3. Aggiungi le variabili `STRIPE_*` nella pagina Environment del servizio,
+   prima con chiavi di test, e i webhook con l'indirizzo pubblico. Senza Stripe
+   i piani a pagamento e gli incassi risultano "non ancora disponibili".
+4. Per un dominio tuo: aggiungilo in Settings > Custom Domains, poi imposta
+   `APP_URL` (per esempio `https://app.tuodominio.it`) e aggiorna i webhook.
+
+Da sapere:
+
+- Ogni modifica su `main` viene pubblicata da sola, con una breve interruzione.
+- Una sola istanza: SQLite sta su un disco che non si condivide.
+- Prima di inserire dati reali di clienti servono informativa privacy,
+  condizioni d'uso e accordo sul trattamento dei dati, e un ripristino dei
+  backup provato almeno una volta.
+
 ## Pagamenti (Stripe)
 
 I pagamenti sono attivi solo se tutte e quattro le variabili `STRIPE_*` sono
 impostate. Altrimenti l'app funziona in modalità dimostrativa: il cambio di
-piano è immediato e gratuito, e la pagina dell'abbonamento lo dice.
+piano è immediato e gratuito, e la pagina dell'abbonamento lo dice. Con
+`NODE_ENV=production` la modalità dimostrativa è disattivata.
 
 Nella dashboard di Stripe, prima in modalità di test:
 

@@ -12,7 +12,9 @@
     </form>
   <% } %>
 </header>
-<% if (!billingLive) { %>
+<% if (!billingLive && !billingDemo) { %>
+  <p class="flash flash-note">I piani a pagamento non sono ancora disponibili. Il piano Solo è gratuito e puoi usarlo da subito.</p>
+<% } else if (!billingLive) { %>
   <p class="flash flash-note">I pagamenti non sono ancora collegati: il cambio di piano è immediato e non viene addebitato nulla.</p>
 <% } else if (firm.subscriptionStatus === 'past_due') { %>
   <p class="flash flash-error" role="alert">L'ultimo pagamento non è andato a buon fine. Scegli Gestisci abbonamento per aggiornare la carta, altrimenti lo studio tornerà al piano Solo.</p>
@@ -30,7 +32,7 @@
       </ul>
       <% if (current) { %>
         <p class="tag tag-open">Piano attuale</p>
-      <% } else if (owner && !subscribed && !(billingLive && plan.id === 'solo')) { %>
+      <% } else if (owner && !subscribed && (billingDemo || (billingLive && plan.id !== 'solo'))) { %>
         <form method="post" action="/app/billing/plan">
           <input type="hidden" name="_csrf" value="<%= csrf %>">
           <input type="hidden" name="plan" value="<%= plan.id %>">
