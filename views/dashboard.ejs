@@ -4,6 +4,17 @@
   <a class="btn" href="/app/matters/new">Apri una pratica</a>
 </header>
 
+<% if (!(setup.client && setup.matter && setup.deadline && setup.time)) { %>
+  <section class="card setup">
+    <h2>Primi passi, <%= user.name.split(' ')[0] %></h2>
+    <ol>
+      <% for (const [done, label, href] of [[setup.client, 'Aggiungi il primo cliente', '/app/clients'], [setup.matter, 'Apri la prima pratica', '/app/matters/new'], [setup.deadline, 'Segna una scadenza dalla pagina della pratica', '/app/matters'], [setup.time, 'Registra le prime ore di lavoro', '/app/matters']]) { %>
+        <li class="<%= done ? 'done' : '' %>"><span class="mark"><%= done ? '✓' : '' %></span><span><% if (done) { %><%= label %><% } else { %><a href="<%= href %>"><%= label %></a><% } %></span></li>
+      <% } %>
+    </ol>
+  </section>
+<% } %>
+
 <section class="stats">
   <a class="stat" href="/app/matters"><span class="stat-n"><%= stats.openMatters %></span><span class="stat-l">Pratiche aperte</span></a>
   <a class="stat <%= stats.overdue ? 'stat-alert' : '' %>" href="/app/deadlines"><span class="stat-n"><%= stats.overdue %></span><span class="stat-l">Scadenze in ritardo</span></a>

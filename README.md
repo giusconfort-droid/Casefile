@@ -77,6 +77,12 @@ Come si comporta:
   `owner`/`member`, piani `solo`/`practice`/`firm`) restano in inglese; in
   pagina compaiono tradotti.
 
+## Marketing
+
+`marketing/instagram/campagna.md` è il piano della campagna Instagram di lancio;
+le immagini sono in `marketing/instagram/immagini/` e si rigenerano con
+`node marketing/instagram/build.js` (serve Playwright con Chromium).
+
 ## Non ancora fatto
 
 - **Email.** Niente recupero password, inviti o promemoria delle scadenze. Il

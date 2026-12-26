@@ -342,7 +342,9 @@ function createApp(opts = {}) {
          FROM matters m JOIN clients c ON c.id = m.client_id
         WHERE m.firm_id = ? AND m.status != 'closed' ORDER BY m.id DESC LIMIT 6`, f,
     );
-    res.render('dashboard', { nav: 'dashboard', stats, deadlines, matters, today });
+    const any = (table) => Boolean(db.get(`SELECT 1 FROM ${table} WHERE firm_id = ? LIMIT 1`, f));
+    const setup = { client: any('clients'), matter: any('matters'), deadline: any('deadlines'), time: any('time_entries') };
+    res.render('dashboard', { nav: 'dashboard', stats, deadlines, matters, today, setup });
   });
 
   // clients

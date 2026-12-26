@@ -1,39 +1,91 @@
 <%- include('partials/pub_top', { title: 'Il gestionale per i piccoli studi legali' }) %>
 <section class="hero">
-  <p class="eyebrow">Per avvocati e piccoli studi</p>
-  <h1>Pratiche, scadenze e ore fatturabili in un unico posto.</h1>
-  <p class="lede">Casefile tiene insieme clienti, pratiche, udienze e ore lavorate, così nulla si perde tra un foglio di calcolo e un'agenda.</p>
-  <p class="hero-actions">
-    <a class="btn" href="/signup">Inizia gratis</a>
-    <a class="btn btn-ghost" href="#pricing">Vedi i prezzi</a>
-  </p>
+  <div class="hero-text">
+    <p class="eyebrow">Per avvocati e piccoli studi</p>
+    <h1>Pratiche, scadenze e ore fatturabili in un unico posto.</h1>
+    <p class="lede">Casefile tiene insieme clienti, pratiche, udienze e ore lavorate, così nulla si perde tra un foglio di calcolo e un'agenda.</p>
+    <p class="hero-actions">
+      <a class="btn btn-large" href="/signup">Inizia gratis</a>
+      <a class="btn btn-ghost btn-large" href="#come-funziona">Come funziona</a>
+    </p>
+    <p class="hero-note">Gratis per chi lavora da solo. Non serve la carta.</p>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="mock-bar"><span></span><span></span><span></span></div>
+    <div class="mock-body">
+      <div class="mock-side">
+        <b>§ Casefile</b>
+        <i class="on">Riepilogo</i><i>Pratiche</i><i>Clienti</i><i>Scadenze</i><i>Ore</i>
+      </div>
+      <div class="mock-main">
+        <div class="mock-stats">
+          <div><b>12</b><small>Pratiche aperte</small></div>
+          <div class="alert"><b>1</b><small>In ritardo</small></div>
+          <div><b>2.480 €</b><small>Da fatturare</small></div>
+        </div>
+        <div class="mock-card">
+          <strong>Prossime scadenze</strong>
+          <p><em class="late">24 dic</em><span>Deposito comparsa di risposta</span><u class="late">In ritardo</u></p>
+          <p><em>9 gen</em><span>Termine per le memorie</span></p>
+          <p><em>14 gen</em><span>Prima udienza</span></p>
+          <p><em>22 gen</em><span>Incontro con il cliente</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="features">
+<section class="features" id="funzioni">
   <article>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>
     <h2>Pratiche</h2>
     <p>Apri una pratica in meno di un minuto: numero di fascicolo, cliente, controparte, note e tariffa oraria.</p>
   </article>
   <article>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
     <h2>Scadenze</h2>
     <p>Termini, udienze e depositi in un unico elenco, assegnati a una persona, con i ritardi segnalati nel riepilogo.</p>
   </article>
   <article>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>
     <h2>Ore</h2>
     <p>Registra le ore sulla pratica mentre lavori. Vedi cosa resta da fatturare, esportalo e segnalo come fatturato.</p>
   </article>
   <article>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
     <h2>Verifica conflitti</h2>
     <p>Cerca un nome tra clienti, controparti e descrizioni delle pratiche prima di accettare un nuovo incarico.</p>
   </article>
 </section>
 
+<section class="steps" id="come-funziona">
+  <h2>Operativo in dieci minuti</h2>
+  <ol>
+    <li><h3>Crea lo studio</h3><p>Nome dello studio, email e password. Nessuna installazione: si usa dal browser, anche dal telefono.</p></li>
+    <li><h3>Apri le pratiche</h3><p>Aggiungi il cliente, apri la pratica e segna le scadenze con la persona che se ne occupa.</p></li>
+    <li><h3>Registra e fattura</h3><p>Segna le ore mentre lavori. A fine mese esporti quelle da fatturare, pratica per pratica.</p></li>
+  </ol>
+</section>
+
+<section class="band">
+  <div>
+    <h2>Pensato per chi ha poco tempo da perdere.</h2>
+    <p>Niente moduli infiniti né funzioni che non userai. Solo ciò che serve a uno studio piccolo per sapere, ogni mattina, cosa scade e cosa c'è da fatturare.</p>
+  </div>
+  <ul>
+    <li><strong>I dati di ogni studio sono separati.</strong> Ogni studio vede soltanto i propri clienti e le proprie pratiche.</li>
+    <li><strong>Lavorate insieme.</strong> Aggiungi i colleghi e assegna a ciascuno le sue scadenze.</li>
+    <li><strong>I numeri sono tuoi.</strong> Le ore da fatturare si esportano in un file che apri con Excel.</li>
+  </ul>
+</section>
+
 <section class="pricing" id="pricing">
-  <h2>Prezzi</h2>
+  <h2>Prezzi chiari</h2>
   <p class="muted">Per utente, al mese. Cambi piano quando vuoi.</p>
   <div class="plans">
     <% for (const plan of Object.values(PLANS)) { %>
       <article class="plan <%= plan.id === 'practice' ? 'plan-featured' : '' %>">
+        <% if (plan.id === 'practice') { %><p class="plan-flag">Consigliato per gli studi</p><% } %>
         <h3><%= plan.name %></h3>
         <p class="price"><%= price(plan) %><% if (plan.price) { %><small> / utente / mese</small><% } %></p>
         <p class="muted"><%= plan.blurb %></p>
@@ -44,5 +96,20 @@
       </article>
     <% } %>
   </div>
+</section>
+
+<section class="faq" id="domande">
+  <h2>Domande frequenti</h2>
+  <details><summary>Il piano Solo è davvero gratuito?</summary><p>Sì. Include un utente e fino a cinque pratiche aperte, senza scadenza e senza carta. Passi a un piano a pagamento solo se ti serve di più.</p></details>
+  <details><summary>Devo installare qualcosa?</summary><p>No. Casefile si usa dal browser, su computer, tablet e telefono.</p></details>
+  <details><summary>Come si paga?</summary><p>Con carta, tramite Stripe. Il prezzo è per utente attivo al mese e puoi cambiare piano o disdire in qualsiasi momento dalla pagina dell'abbonamento.</p></details>
+  <details><summary>Cosa succede se disdico?</summary><p>Lo studio torna al piano Solo. I dati già inseriti restano; valgono i limiti di Solo per ciò che aggiungi dopo.</p></details>
+  <details><summary>Posso portare fuori i miei dati?</summary><p>Le ore da fatturare si esportano in CSV, pratica per pratica. Altre esportazioni arriveranno.</p></details>
+</section>
+
+<section class="cta">
+  <h2>Prova Casefile con la tua prossima pratica.</h2>
+  <p>Crei lo studio in un minuto e parti dal piano gratuito.</p>
+  <a class="btn btn-large btn-light" href="/signup">Inizia gratis</a>
 </section>
 <%- include('partials/pub_bottom') %>
