@@ -110,8 +110,9 @@ Per configurarlo, prima in modalità di test:
 2. Crea un prezzo ricorrente sull'account della piattaforma e mettilo in
    `STRIPE_CONNECT_PRICE_ID`.
 3. In Developers > Webhooks aggiungi una destinazione verso
-   `<APP_URL>/webhooks/connect/accounts`: eventi da **Connected accounts**,
-   payload **Thin**, tipi `v2.core.account[requirements].updated` e
+   `<APP_URL>/webhooks/connect/accounts`: eventi da **Your account** (non
+   "Connected accounts": da lì non arriva nulla), payload **Thin**, tipi
+   `v2.core.account[requirements].updated` e
    `v2.core.account[configuration.<tipo>].capability_status_updated` per
    `merchant` e `customer`.
 4. Aggiungi una seconda destinazione verso `<APP_URL>/webhooks/connect/billing`:
