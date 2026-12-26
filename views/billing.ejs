@@ -1,0 +1,44 @@
+<%- include('partials/app_top', { title: 'Piano e abbonamento' }) %>
+<% const subscribed = billingLive && firm.subscriptionId; const owner = user.role === 'owner'; %>
+<header class="page-head">
+  <div>
+    <h1>Piano e abbonamento</h1>
+    <p class="muted"><%= usage.users %> <%= usage.users === 1 ? 'utente' : 'utenti' %> · <%= usage.openMatters %> <%= usage.openMatters === 1 ? 'pratica aperta' : 'pratiche aperte' %></p>
+  </div>
+  <% if (subscribed && owner) { %>
+    <form method="post" action="/app/billing/portal">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn" type="submit">Gestisci abbonamento</button>
+    </form>
+  <% } %>
+</header>
+<% if (!billingLive) { %>
+  <p class="flash flash-note">I pagamenti non sono ancora collegati: il cambio di piano è immediato e non viene addebitato nulla.</p>
+<% } else if (firm.subscriptionStatus === 'past_due') { %>
+  <p class="flash flash-error" role="alert">L'ultimo pagamento non è andato a buon fine. Scegli Gestisci abbonamento per aggiornare la carta, altrimenti lo studio tornerà al piano Solo.</p>
+<% } else if (subscribed) { %>
+  <p class="muted lead">Paghi per <%= usage.users %> <%= usage.users === 1 ? 'utente' : 'utenti' %>: il numero segue gli utenti attivi del team. Da Gestisci abbonamento puoi cambiare piano, aggiornare la carta, scaricare le fatture o disdire.</p>
+<% } %>
+<div class="plans">
+  <% for (const plan of Object.values(PLANS)) { const current = plan.id === firm.plan.id; %>
+    <article class="plan <%= current ? 'plan-featured' : '' %>">
+      <h3><%= plan.name %></h3>
+      <p class="price"><%= price(plan) %><% if (plan.price) { %><small> / utente / mese</small><% } %></p>
+      <ul>
+        <li><%= usersLabel(plan.maxUsers) %></li>
+        <li><%= mattersLabel(plan.maxOpenMatters) %></li>
+      </ul>
+      <% if (current) { %>
+        <p class="tag tag-open">Piano attuale</p>
+      <% } else if (owner && !subscribed && !(billingLive && plan.id === 'solo')) { %>
+        <form method="post" action="/app/billing/plan">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="plan" value="<%= plan.id %>">
+          <button class="btn btn-ghost" type="submit"><%= billingLive ? 'Abbonati a' : 'Passa a' %> <%= plan.name %></button>
+        </form>
+      <% } %>
+    </article>
+  <% } %>
+</div>
+<% if (!owner) { %><p class="muted">Solo il titolare dello studio può cambiare piano.</p><% } %>
+<%- include('partials/app_bottom') %>

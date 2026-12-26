@@ -1,0 +1,46 @@
+<%- include('partials/app_top', { title: 'Ore' }) %>
+<header class="page-head"><h1>Ore</h1></header>
+<section class="card">
+  <h2>Da fatturare per pratica</h2>
+  <% if (!byMatter.length) { %>
+    <p class="empty">Non c'è nulla in attesa di fatturazione.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>N.</th><th>Pratica</th><th>Cliente</th><th class="r">Ore</th><th class="r">Importo</th><th></th></tr></thead>
+      <tbody>
+        <% for (const m of byMatter) { %>
+          <tr>
+            <td class="num"><%= m.number %></td>
+            <td><a href="/app/matters/<%= m.id %>#time"><%= m.title %></a></td>
+            <td><%= m.client_name %></td>
+            <td class="r"><%= hours(m.minutes) %></td>
+            <td class="r nowrap"><%= money(m.amount) %></td>
+            <td class="r"><a class="quiet" href="/app/matters/<%= m.id %>/time.csv">CSV</a></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+<section class="card">
+  <h2>Registrazioni recenti</h2>
+  <% if (!recent.length) { %>
+    <p class="empty">Ancora nessuna ora registrata. Registrale dalla pagina di una pratica.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Data</th><th>Chi</th><th>Pratica</th><th>Attività</th><th class="r">Ore</th></tr></thead>
+      <tbody>
+        <% for (const e of recent) { %>
+          <tr>
+            <td class="nowrap"><%= fmtDate(e.worked_on) %></td>
+            <td><%= e.user_name %></td>
+            <td><a href="/app/matters/<%= e.matter_id %>#time"><%= e.matter_title %></a></td>
+            <td><%= e.description %></td>
+            <td class="r"><%= hours(e.minutes) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+<%- include('partials/app_bottom') %>

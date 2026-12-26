@@ -1,0 +1,30 @@
+<%- include('partials/app_top', { title: 'Scadenze' }) %>
+<header class="page-head">
+  <h1>Scadenze</h1>
+  <nav class="tabs">
+    <a href="/app/deadlines" <%- show === 'open' ? 'aria-current="page"' : '' %>>Aperte</a>
+    <a href="/app/deadlines?show=done" <%- show === 'done' ? 'aria-current="page"' : '' %>>Fatte</a>
+  </nav>
+</header>
+<section class="card">
+  <% if (!deadlines.length) { %>
+    <p class="empty"><%= show === 'done' ? 'Ancora nulla di completato.' : 'Nessuna scadenza aperta. Aggiungile dalla pagina di una pratica.' %></p>
+  <% } else { %>
+    <ul class="rows">
+      <% for (const d of deadlines) { %>
+        <li class="<%= d.done ? 'is-done' : '' %>">
+          <form method="post" action="/app/deadlines/<%= d.id %>/toggle">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="from" value="list">
+            <button class="check" type="submit" aria-label="<%= d.done ? 'Segna come da fare' : 'Segna come fatta' %>: <%= d.title %>"><%= d.done ? '✓' : '' %></button>
+          </form>
+          <span class="date <%= !d.done && d.due_on < today ? 'overdue' : '' %>"><%= fmtDate(d.due_on) %></span>
+          <span class="grow"><%= d.title %>
+            <small><a class="quiet" href="/app/matters/<%= d.matter_id %>"><%= d.number %> · <%= d.matter_title %></a><% if (d.assignee) { %> · <%= d.assignee %><% } %></small></span>
+          <% if (!d.done && d.due_on < today) { %><span class="tag tag-alert">In ritardo</span><% } %>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+</section>
+<%- include('partials/app_bottom') %>

@@ -1,0 +1,40 @@
+<%- include('partials/app_top', { title: 'Pratiche' }) %>
+<header class="page-head">
+  <h1>Pratiche</h1>
+  <a class="btn" href="/app/matters/new">Apri una pratica</a>
+</header>
+
+<form method="get" action="/app/matters" class="filters">
+  <label class="sr-only" for="q">Cerca tra le pratiche</label>
+  <input id="q" type="search" name="q" value="<%= q %>" placeholder="Cerca per titolo, numero o cliente">
+  <label class="sr-only" for="status">Stato</label>
+  <select id="status" name="status">
+    <% for (const [v, l] of [['active','Aperte e in attesa'],['open','Aperte'],['pending','In attesa'],['closed','Chiuse'],['all','Tutte']]) { %>
+      <option value="<%= v %>" <%= status === v ? 'selected' : '' %>><%= l %></option>
+    <% } %>
+  </select>
+  <button class="btn btn-ghost" type="submit">Filtra</button>
+</form>
+
+<section class="card">
+  <% if (!matters.length) { %>
+    <p class="empty"><%= q || status !== 'active' ? 'Nessuna pratica corrisponde al filtro.' : 'Ancora nessuna pratica. Apri la prima per iniziare.' %></p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>N.</th><th>Pratica</th><th>Cliente</th><th>Materia</th><th>Prossima scadenza</th><th>Stato</th></tr></thead>
+      <tbody>
+        <% for (const m of matters) { %>
+          <tr>
+            <td class="num"><%= m.number %></td>
+            <td><a href="/app/matters/<%= m.id %>"><%= m.title %></a></td>
+            <td><a class="quiet" href="/app/clients/<%= m.client_id %>"><%= m.client_name %></a></td>
+            <td><%= m.practice_area %></td>
+            <td class="<%= m.next_due && m.next_due < today ? 'overdue' : '' %>"><%= m.next_due ? fmtDate(m.next_due) : '' %></td>
+            <td><span class="tag tag-<%= m.status %>"><%= statusLabel(m.status) %></span></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+<%- include('partials/app_bottom') %>

@@ -1,0 +1,26 @@
+<%- include('head', { title }) %>
+<body class="app">
+<aside class="sidebar">
+  <a class="brand" href="/app"><span class="brand-mark">§</span> Casefile</a>
+  <p class="firm-name"><%= firm.name %></p>
+  <nav>
+    <% const links = [['dashboard','/app','Riepilogo'],['matters','/app/matters','Pratiche'],['clients','/app/clients','Clienti'],['deadlines','/app/deadlines','Scadenze'],['time','/app/time','Ore'],['conflicts','/app/conflicts','Verifica conflitti']]; %>
+    <% for (const [key, href, label] of links) { %>
+      <a href="<%= href %>" <%- nav === key ? 'aria-current="page"' : '' %>><%= label %></a>
+    <% } %>
+    <span class="nav-sep">Studio</span>
+    <a href="/app/team" <%- nav === 'team' ? 'aria-current="page"' : '' %>>Team</a>
+    <a href="/app/billing" <%- nav === 'billing' ? 'aria-current="page"' : '' %>>Piano e abbonamento</a>
+  </nav>
+  <div class="sidebar-foot">
+    <a href="/app/account" <%- nav === 'account' ? 'aria-current="page"' : '' %>><%= user.name %></a>
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="link" type="submit">Esci</button>
+    </form>
+  </div>
+</aside>
+<main class="content">
+  <% if (flash) { %>
+    <p class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></p>
+  <% } %>

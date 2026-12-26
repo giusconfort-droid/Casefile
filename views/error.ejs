@@ -1,0 +1,7 @@
+<%- include('partials/pub_top', { title: 'Errore ' + status }) %>
+<section class="auth">
+  <p class="eyebrow">Errore <%= status %></p>
+  <h1><%= message %></h1>
+  <p><a href="<%= locals.user ? '/app' : '/' %>">Torna <%= locals.user ? 'al riepilogo' : 'alla pagina iniziale' %></a></p>
+</section>
+<%- include('partials/pub_bottom') %>

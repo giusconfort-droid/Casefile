@@ -1,0 +1,12 @@
+<%- include('partials/pub_top', { title: 'Accedi' }) %>
+<section class="auth">
+  <h1>Accedi</h1>
+  <% if (error) { %><p class="flash flash-error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/login" class="stack">
+    <label>Email <input type="email" name="email" value="<%= email %>" required autocomplete="email"></label>
+    <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">Accedi</button>
+  </form>
+  <p class="muted">Prima volta qui? <a href="/signup">Crea il tuo studio</a></p>
+</section>
+<%- include('partials/pub_bottom') %>

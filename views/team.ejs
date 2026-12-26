@@ -1,0 +1,41 @@
+<%- include('partials/app_top', { title: 'Team' }) %>
+<header class="page-head">
+  <h1>Team</h1>
+  <p class="muted"><%= usage.users %> <%= usage.users === 1 ? 'utente attivo' : 'utenti attivi' %><%= firm.plan.maxUsers === Infinity ? ', senza limite' : ` su ${firm.plan.maxUsers}` %></p>
+</header>
+<section class="card">
+  <table>
+    <thead><tr><th>Nome</th><th>Email</th><th>Ruolo</th><th></th></tr></thead>
+    <tbody>
+      <% for (const m of members) { %>
+        <tr class="<%= m.active ? '' : 'is-done' %>">
+          <td><%= m.name %></td>
+          <td><%= m.email %></td>
+          <td><%= roleLabel(m.role) %><%= m.active ? '' : ' (disattivato)' %></td>
+          <td class="r">
+            <% if (user.role === 'owner' && m.role !== 'owner') { %>
+              <form method="post" action="/app/team/<%= m.id %>/active">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="link quiet" type="submit"><%= m.active ? 'Disattiva' : 'Riattiva' %><span class="sr-only"> <%= m.name %></span></button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</section>
+<% if (user.role === 'owner') { %>
+  <section class="card">
+    <h2>Aggiungi un collaboratore</h2>
+    <p class="muted">Imposta una password iniziale e comunicala di persona. Potrà cambiarla cliccando sul proprio nome nel menu.<% if (billingLive && firm.subscriptionId) { %> Ogni utente attivo è un posto a pagamento.<% } %></p>
+    <form method="post" action="/app/team" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Nome <input name="name" required maxlength="120"></label>
+      <label>Email <input type="email" name="email" required></label>
+      <label>Password iniziale <input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
+      <button class="btn" type="submit">Aggiungi collaboratore</button>
+    </form>
+  </section>
+<% } %>
+<%- include('partials/app_bottom') %>

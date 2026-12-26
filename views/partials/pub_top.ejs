@@ -1,0 +1,15 @@
+<%- include('head', { title }) %>
+<body class="public">
+<header class="pub-header">
+  <a class="brand" href="/"><span class="brand-mark">§</span> Casefile</a>
+  <nav>
+    <a href="/#pricing">Prezzi</a>
+    <% if (locals.user) { %>
+      <a class="btn btn-small" href="/app">Apri l'app</a>
+    <% } else { %>
+      <a href="/login">Accedi</a>
+      <a class="btn btn-small" href="/signup">Inizia gratis</a>
+    <% } %>
+  </nav>
+</header>
+<main>

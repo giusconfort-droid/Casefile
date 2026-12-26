@@ -1,0 +1,50 @@
+<%- include('partials/app_top', { title: 'Apri una pratica' }) %>
+<header class="page-head">
+  <div><p class="crumb"><a href="/app/matters">Pratiche</a></p><h1>Apri una pratica</h1></div>
+</header>
+<% if (error) { %><p class="flash flash-error" role="alert"><%= error %></p><% } %>
+
+<% if (!clients.length) { %>
+  <section class="card narrow">
+    <h2>Prima aggiungi il cliente</h2>
+    <p class="muted">Ogni pratica appartiene a un cliente. Aggiungilo e tornerai subito qui.</p>
+    <form method="post" action="/app/clients" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="then" value="matter">
+      <label>Nome del cliente <input name="name" required maxlength="160"></label>
+      <label>Email <input type="email" name="email"></label>
+      <button class="btn" type="submit">Aggiungi cliente</button>
+    </form>
+  </section>
+<% } else { %>
+  <section class="card narrow">
+    <form method="post" action="/app/matters" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Cliente
+        <select name="client_id" required>
+          <option value="">Scegli un cliente</option>
+          <% for (const c of clients) { %>
+            <option value="<%= c.id %>" <%= values.client_id === c.id ? 'selected' : '' %>><%= c.name %></option>
+          <% } %>
+        </select>
+        <small><a href="/app/clients">Aggiungi un nuovo cliente</a></small>
+      </label>
+      <label>Titolo <input name="title" value="<%= values.title || '' %>" required maxlength="200" placeholder="Rossi c. Assicurazioni Nord"></label>
+      <div class="form-row">
+        <label>Materia
+          <select name="practice_area">
+            <option value="">Non indicata</option>
+            <% for (const a of PRACTICE_AREAS) { %><option <%= values.practice_area === a ? 'selected' : '' %>><%= a %></option><% } %>
+          </select>
+        </label>
+        <label>Aperta il <input type="date" name="opened_on" value="<%= values.opened_on || today %>" required></label>
+        <label>Tariffa oraria <input name="hourly_rate" value="<%= values.hourly_rate || '' %>" inputmode="decimal" placeholder="180"></label>
+      </div>
+      <label>Controparte <input name="opposing_party" value="<%= values.opposing_party || '' %>" maxlength="200">
+        <small>Usata dalla verifica conflitti.</small></label>
+      <label>Descrizione <textarea name="description" rows="4" maxlength="4000"><%= values.description || '' %></textarea></label>
+      <button class="btn" type="submit">Apri pratica</button>
+    </form>
+  </section>
+<% } %>
+<%- include('partials/app_bottom') %>

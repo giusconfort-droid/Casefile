@@ -1,0 +1,42 @@
+<%- include('partials/app_top', { title: client.name }) %>
+<header class="page-head">
+  <div><p class="crumb"><a href="/app/clients">Clienti</a></p><h1><%= client.name %></h1></div>
+  <a class="btn" href="/app/matters/new?client=<%= client.id %>">Apri una pratica</a>
+</header>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Dati</h2>
+    <form method="post" action="/app/clients/<%= client.id %>" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Nome <input name="name" value="<%= client.name %>" required maxlength="160"></label>
+      <label>Email <input type="email" name="email" value="<%= client.email %>"></label>
+      <label>Telefono <input name="phone" value="<%= client.phone %>" maxlength="40"></label>
+      <label>Note <textarea name="notes" rows="4" maxlength="4000"><%= client.notes %></textarea></label>
+      <button class="btn" type="submit">Salva cliente</button>
+    </form>
+    <% if (!matters.length) { %>
+      <form method="post" action="/app/clients/<%= client.id %>/delete" class="danger-zone">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="link danger" type="submit">Elimina questo cliente</button>
+      </form>
+    <% } %>
+  </section>
+  <section class="card">
+    <h2>Pratiche</h2>
+    <% if (!matters.length) { %>
+      <p class="empty">Ancora nessuna pratica per questo cliente.</p>
+    <% } else { %>
+      <ul class="rows">
+        <% for (const m of matters) { %>
+          <li>
+            <span class="num"><%= m.number %></span>
+            <span class="grow"><a href="/app/matters/<%= m.id %>"><%= m.title %></a><small>Aperta il <%= fmtDate(m.opened_on) %></small></span>
+            <span class="tag tag-<%= m.status %>"><%= statusLabel(m.status) %></span>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/app_bottom') %>

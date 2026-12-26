@@ -1,0 +1,47 @@
+<%- include('partials/app_top', { title: 'Verifica conflitti' }) %>
+<header class="page-head"><h1>Verifica conflitti</h1></header>
+<p class="muted lead">Cerca un nome prima di accettare un nuovo incarico. La ricerca guarda tra clienti, controparti e descrizioni delle pratiche.</p>
+<form method="get" action="/app/conflicts" class="filters">
+  <label class="sr-only" for="cq">Nome da verificare</label>
+  <input id="cq" type="search" name="q" value="<%= q %>" placeholder="Nome di una persona o di una società" required minlength="2">
+  <button class="btn" type="submit">Verifica</button>
+</form>
+
+<% if (results) { const total = results.clients.length + results.opposing.length + results.mentions.length; %>
+  <% if (!total) { %>
+    <section class="card"><p class="empty">Nessuna traccia di «<%= q %>» tra i clienti e le pratiche dello studio.</p></section>
+  <% } %>
+  <% if (results.clients.length) { %>
+    <section class="card">
+      <h2>Già cliente</h2>
+      <ul class="rows">
+        <% for (const c of results.clients) { %><li><span class="grow"><a href="/app/clients/<%= c.id %>"><%= c.name %></a><small><%= c.email %></small></span></li><% } %>
+      </ul>
+    </section>
+  <% } %>
+  <% if (results.opposing.length) { %>
+    <section class="card">
+      <h2>Controparte in</h2>
+      <ul class="rows">
+        <% for (const m of results.opposing) { %>
+          <li><span class="num"><%= m.number %></span>
+            <span class="grow"><a href="/app/matters/<%= m.id %>"><%= m.title %></a><small>Cliente: <%= m.client_name %> · contro <%= m.opposing_party %></small></span>
+            <span class="tag tag-<%= m.status %>"><%= statusLabel(m.status) %></span></li>
+        <% } %>
+      </ul>
+    </section>
+  <% } %>
+  <% if (results.mentions.length) { %>
+    <section class="card">
+      <h2>Citato in</h2>
+      <ul class="rows">
+        <% for (const m of results.mentions) { %>
+          <li><span class="num"><%= m.number %></span>
+            <span class="grow"><a href="/app/matters/<%= m.id %>"><%= m.title %></a><small>Cliente: <%= m.client_name %></small></span>
+            <span class="tag tag-<%= m.status %>"><%= statusLabel(m.status) %></span></li>
+        <% } %>
+      </ul>
+    </section>
+  <% } %>
+<% } %>
+<%- include('partials/app_bottom') %>

@@ -1,0 +1,156 @@
+<%- include('partials/app_top', { title: matter.title }) %>
+<header class="page-head">
+  <div>
+    <p class="crumb"><a href="/app/matters">Pratiche</a> · <span class="num"><%= matter.number %></span></p>
+    <h1><%= matter.title %></h1>
+    <p class="muted"><a href="/app/clients/<%= matter.client_id %>"><%= matter.client_name %></a><% if (matter.opposing_party) { %> · contro <%= matter.opposing_party %><% } %></p>
+  </div>
+  <span class="tag tag-<%= matter.status %>"><%= statusLabel(matter.status) %></span>
+</header>
+
+<section class="stats">
+  <div class="stat"><span class="stat-n"><%= hours(totals.minutes) %> h</span><span class="stat-l">Ore registrate</span></div>
+  <div class="stat"><span class="stat-n"><%= money(totals.unbilled) %></span><span class="stat-l">Da fatturare</span></div>
+  <div class="stat"><span class="stat-n"><%= money(matter.hourly_rate) %></span><span class="stat-l">Tariffa oraria</span></div>
+  <div class="stat"><span class="stat-n"><%= deadlines.filter((d) => !d.done).length %></span><span class="stat-l">Scadenze aperte</span></div>
+</section>
+
+<section class="card" id="deadlines">
+  <h2>Scadenze</h2>
+  <% if (deadlines.length) { %>
+    <ul class="rows">
+      <% for (const d of deadlines) { %>
+        <li class="<%= d.done ? 'is-done' : '' %>">
+          <form method="post" action="/app/deadlines/<%= d.id %>/toggle">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="check" type="submit" aria-label="<%= d.done ? 'Segna come da fare' : 'Segna come fatta' %>: <%= d.title %>"><%= d.done ? '✓' : '' %></button>
+          </form>
+          <span class="date <%= !d.done && d.due_on < today ? 'overdue' : '' %>"><%= fmtDate(d.due_on) %></span>
+          <span class="grow"><%= d.title %><% if (d.assignee) { %><small><%= d.assignee %></small><% } %></span>
+          <% if (!d.done && d.due_on < today) { %><span class="tag tag-alert">In ritardo</span><% } %>
+          <form method="post" action="/app/deadlines/<%= d.id %>/delete">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="link quiet" type="submit" aria-label="Elimina la scadenza: <%= d.title %>">Elimina</button>
+          </form>
+        </li>
+      <% } %>
+    </ul>
+  <% } else { %>
+    <p class="empty">Ancora nessuna scadenza su questa pratica.</p>
+  <% } %>
+  <form method="post" action="/app/matters/<%= matter.id %>/deadlines" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="grow">Scadenza <input name="title" required maxlength="200" placeholder="Deposito comparsa di risposta"></label>
+    <label>Data <input type="date" name="due_on" required></label>
+    <label>Assegnata a
+      <select name="assigned_to">
+        <option value="">Nessuno</option>
+        <% for (const t of team) { %><option value="<%= t.id %>" <%= t.id === user.id ? 'selected' : '' %>><%= t.name %></option><% } %>
+      </select>
+    </label>
+    <button class="btn" type="submit">Aggiungi scadenza</button>
+  </form>
+</section>
+
+<section class="card" id="time">
+  <div class="card-head">
+    <h2>Ore</h2>
+    <% if (totals.unbilled > 0) { %>
+      <div class="actions">
+        <a class="btn btn-ghost btn-small" href="/app/matters/<%= matter.id %>/time.csv">Esporta da fatturare (CSV)</a>
+        <form method="post" action="/app/matters/<%= matter.id %>/bill">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn btn-ghost btn-small" type="submit">Segna come fatturate</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+  <% if (entries.length) { %>
+    <table>
+      <thead><tr><th>Data</th><th>Chi</th><th>Attività</th><th class="r">Ore</th><th class="r">Importo</th><th></th><th></th></tr></thead>
+      <tbody>
+        <% for (const e of entries) { %>
+          <tr>
+            <td class="nowrap"><%= fmtDate(e.worked_on) %></td>
+            <td><%= e.user_name %></td>
+            <td><%= e.description %></td>
+            <td class="r"><%= hours(e.minutes) %></td>
+            <td class="r nowrap"><%= e.billable ? money(Math.round(e.minutes * e.rate / 60)) : '' %></td>
+            <td><span class="tag <%= e.billed ? 'tag-closed' : (e.billable ? 'tag-pending' : '') %>"><%= e.billed ? 'fatturata' : (e.billable ? 'da fatturare' : 'non fatturabile') %></span></td>
+            <td class="r">
+              <% if (!e.billed) { %>
+                <form method="post" action="/app/time/<%= e.id %>/delete">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="link quiet" type="submit" aria-label="Elimina la registrazione del <%= fmtDate(e.worked_on) %>">Elimina</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <p class="empty">Ancora nessuna ora registrata su questa pratica.</p>
+  <% } %>
+  <form method="post" action="/app/matters/<%= matter.id %>/time" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Data <input type="date" name="worked_on" value="<%= today %>" required></label>
+    <label>Ore <input name="hours" required inputmode="decimal" placeholder="1,5" size="5"></label>
+    <label class="grow">Attività <input name="description" maxlength="500"></label>
+    <label class="checkbox"><input type="checkbox" name="billable" value="1" checked> Fatturabile</label>
+    <button class="btn" type="submit">Registra ore</button>
+  </form>
+</section>
+
+<div class="two-col">
+  <section class="card" id="notes">
+    <h2>Note</h2>
+    <form method="post" action="/app/matters/<%= matter.id %>/notes" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label class="sr-only" for="note-body">Nuova nota</label>
+      <textarea id="note-body" name="body" rows="3" required maxlength="4000" placeholder="Telefonata con il cliente, prossimi passi…"></textarea>
+      <button class="btn" type="submit">Aggiungi nota</button>
+    </form>
+    <% for (const n of notes) { %>
+      <article class="note">
+        <p><%= n.body %></p>
+        <small><%= n.user_name %> · <%= fmtDate(n.created_at) %></small>
+      </article>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <h2>Dati della pratica</h2>
+    <form method="post" action="/app/matters/<%= matter.id %>" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Titolo <input name="title" value="<%= matter.title %>" required maxlength="200"></label>
+      <label>Cliente
+        <select name="client_id">
+          <% for (const c of clients) { %><option value="<%= c.id %>" <%= c.id === matter.client_id ? 'selected' : '' %>><%= c.name %></option><% } %>
+        </select>
+      </label>
+      <div class="form-row">
+        <label>Stato
+          <select name="status">
+            <% for (const s of STATUSES) { %><option value="<%= s %>" <%= s === matter.status ? 'selected' : '' %>><%= statusLabel(s) %></option><% } %>
+          </select>
+        </label>
+        <label>Tariffa oraria <input name="hourly_rate" value="<%= (matter.hourly_rate / 100).toFixed(2).replace('.', ',') %>" inputmode="decimal"></label>
+      </div>
+      <div class="form-row">
+        <label>Materia
+          <select name="practice_area">
+            <option value="">Non indicata</option>
+            <% for (const a of PRACTICE_AREAS) { %><option <%= matter.practice_area === a ? 'selected' : '' %>><%= a %></option><% } %>
+          </select>
+        </label>
+        <label>Aperta il <input type="date" name="opened_on" value="<%= matter.opened_on %>" required></label>
+      </div>
+      <label>Controparte <input name="opposing_party" value="<%= matter.opposing_party %>" maxlength="200"></label>
+      <label>Descrizione <textarea name="description" rows="4" maxlength="4000"><%= matter.description %></textarea></label>
+      <button class="btn" type="submit">Salva pratica</button>
+      <% if (matter.closed_on) { %><p class="muted">Chiusa il <%= fmtDate(matter.closed_on) %>.</p><% } %>
+    </form>
+  </section>
+</div>
+<%- include('partials/app_bottom') %>

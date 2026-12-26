@@ -1,0 +1,48 @@
+<%- include('partials/pub_top', { title: 'Il gestionale per i piccoli studi legali' }) %>
+<section class="hero">
+  <p class="eyebrow">Per avvocati e piccoli studi</p>
+  <h1>Pratiche, scadenze e ore fatturabili in un unico posto.</h1>
+  <p class="lede">Casefile tiene insieme clienti, pratiche, udienze e ore lavorate, così nulla si perde tra un foglio di calcolo e un'agenda.</p>
+  <p class="hero-actions">
+    <a class="btn" href="/signup">Inizia gratis</a>
+    <a class="btn btn-ghost" href="#pricing">Vedi i prezzi</a>
+  </p>
+</section>
+
+<section class="features">
+  <article>
+    <h2>Pratiche</h2>
+    <p>Apri una pratica in meno di un minuto: numero di fascicolo, cliente, controparte, note e tariffa oraria.</p>
+  </article>
+  <article>
+    <h2>Scadenze</h2>
+    <p>Termini, udienze e depositi in un unico elenco, assegnati a una persona, con i ritardi segnalati nel riepilogo.</p>
+  </article>
+  <article>
+    <h2>Ore</h2>
+    <p>Registra le ore sulla pratica mentre lavori. Vedi cosa resta da fatturare, esportalo e segnalo come fatturato.</p>
+  </article>
+  <article>
+    <h2>Verifica conflitti</h2>
+    <p>Cerca un nome tra clienti, controparti e descrizioni delle pratiche prima di accettare un nuovo incarico.</p>
+  </article>
+</section>
+
+<section class="pricing" id="pricing">
+  <h2>Prezzi</h2>
+  <p class="muted">Per utente, al mese. Cambi piano quando vuoi.</p>
+  <div class="plans">
+    <% for (const plan of Object.values(PLANS)) { %>
+      <article class="plan <%= plan.id === 'practice' ? 'plan-featured' : '' %>">
+        <h3><%= plan.name %></h3>
+        <p class="price"><%= price(plan) %><% if (plan.price) { %><small> / utente / mese</small><% } %></p>
+        <p class="muted"><%= plan.blurb %></p>
+        <ul>
+          <% for (const feature of plan.features) { %><li><%= feature %></li><% } %>
+        </ul>
+        <a class="btn <%= plan.id === 'practice' ? '' : 'btn-ghost' %>" href="/signup">Inizia gratis</a>
+      </article>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/pub_bottom') %>

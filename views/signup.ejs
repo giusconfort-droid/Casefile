@@ -1,0 +1,16 @@
+<%- include('partials/pub_top', { title: 'Crea il tuo studio' }) %>
+<section class="auth">
+  <h1>Crea il tuo studio</h1>
+  <p class="muted">Parti dal piano gratuito Solo. Non serve la carta.</p>
+  <% if (error) { %><p class="flash flash-error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/signup" class="stack">
+    <label>Nome dello studio <input name="firm" value="<%= values.firm || '' %>" required maxlength="120" autocomplete="organization"></label>
+    <label>Il tuo nome <input name="name" value="<%= values.name || '' %>" required maxlength="120" autocomplete="name"></label>
+    <label>Email <input type="email" name="email" value="<%= values.email || '' %>" required autocomplete="email"></label>
+    <label>Password <input type="password" name="password" required minlength="10" autocomplete="new-password">
+      <small>Almeno 10 caratteri.</small></label>
+    <button class="btn" type="submit">Crea lo studio</button>
+  </form>
+  <p class="muted">Hai già un account? <a href="/login">Accedi</a></p>
+</section>
+<%- include('partials/pub_bottom') %>

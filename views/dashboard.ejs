@@ -1,0 +1,50 @@
+<%- include('partials/app_top', { title: 'Riepilogo' }) %>
+<header class="page-head">
+  <h1>Riepilogo</h1>
+  <a class="btn" href="/app/matters/new">Apri una pratica</a>
+</header>
+
+<section class="stats">
+  <a class="stat" href="/app/matters"><span class="stat-n"><%= stats.openMatters %></span><span class="stat-l">Pratiche aperte</span></a>
+  <a class="stat <%= stats.overdue ? 'stat-alert' : '' %>" href="/app/deadlines"><span class="stat-n"><%= stats.overdue %></span><span class="stat-l">Scadenze in ritardo</span></a>
+  <a class="stat" href="/app/deadlines"><span class="stat-n"><%= stats.dueSoon %></span><span class="stat-l">Nei prossimi 7 giorni</span></a>
+  <a class="stat" href="/app/time"><span class="stat-n"><%= money(stats.unbilled) %></span><span class="stat-l">Ore da fatturare</span></a>
+  <a class="stat" href="/app/time"><span class="stat-n"><%= hours(stats.monthMinutes) %> h</span><span class="stat-l">Registrate questo mese</span></a>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Prossime scadenze</h2>
+    <% if (!deadlines.length) { %>
+      <p class="empty">Nessuna scadenza aperta. Aggiungile dalla pagina di una pratica.</p>
+    <% } else { %>
+      <ul class="rows">
+        <% for (const d of deadlines) { %>
+          <li>
+            <span class="date <%= d.due_on < today ? 'overdue' : '' %>"><%= fmtDate(d.due_on) %></span>
+            <span class="grow"><a href="/app/matters/<%= d.matter_id %>#deadlines"><%= d.title %></a>
+              <small><%= d.number %> · <%= d.matter_title %><% if (d.assignee) { %> · <%= d.assignee %><% } %></small></span>
+            <% if (d.due_on < today) { %><span class="tag tag-alert">In ritardo</span><% } %>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  </section>
+  <section class="card">
+    <h2>Pratiche recenti</h2>
+    <% if (!matters.length) { %>
+      <p class="empty">Ancora nessuna pratica. <a href="/app/matters/new">Apri la prima</a>.</p>
+    <% } else { %>
+      <ul class="rows">
+        <% for (const m of matters) { %>
+          <li>
+            <span class="num"><%= m.number %></span>
+            <span class="grow"><a href="/app/matters/<%= m.id %>"><%= m.title %></a><small><%= m.client_name %></small></span>
+            <span class="tag tag-<%= m.status %>"><%= statusLabel(m.status) %></span>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/app_bottom') %>
