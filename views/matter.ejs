@@ -67,12 +67,12 @@
   </div>
   <% if (entries.length) { %>
     <table>
-      <thead><tr><th>Data</th><th>Chi</th><th>Attività</th><th class="r">Ore</th><th class="r">Importo</th><th></th><th></th></tr></thead>
+      <thead><tr><th>Data</th><th class="opt">Chi</th><th>Attività</th><th class="r">Ore</th><th class="r">Importo</th><th></th><th></th></tr></thead>
       <tbody>
         <% for (const e of entries) { %>
           <tr>
             <td class="nowrap"><%= fmtDate(e.worked_on) %></td>
-            <td><%= e.user_name %></td>
+            <td class="opt"><%= e.user_name %></td>
             <td><%= e.description %></td>
             <td class="r"><%= hours(e.minutes) %></td>
             <td class="r nowrap"><%= e.billable ? money(Math.round(e.minutes * e.rate / 60)) : '' %></td>

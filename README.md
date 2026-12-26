@@ -81,7 +81,9 @@ Come si comporta:
 
 `marketing/instagram/campagna.md` è il piano della campagna Instagram di lancio;
 le immagini sono in `marketing/instagram/immagini/` e si rigenerano con
-`node marketing/instagram/build.js` (serve Playwright con Chromium).
+`node marketing/instagram/build.js` (serve Playwright con Chromium). I reel sono in
+`marketing/instagram/video/` e si rigenerano con `node marketing/instagram/reel.js`
+(serve anche ffmpeg).
 
 ## Non ancora fatto
 

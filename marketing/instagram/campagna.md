@@ -91,13 +91,13 @@ un reel a settimana. Orario consigliato per iniziare: prima delle 9 o dopo le
 | Settimana | Lunedì | Mercoledì | Venerdì | Reel | Storie |
 | --- | --- | --- | --- | --- | --- |
 | 1 · Presentazione | Post 1 · Lancio | Post 2 · Il problema | Post 3 · Scadenze | Reel 1 | Storia 1, Storia 2 (sondaggio) |
-| 2 · Il prodotto | Post 4 · Ore | Post 5 · Verifica conflitti | Carosello "Come funziona" | Reel 2 | Risultati del sondaggio, Storia 3 |
-| 3 · Il prezzo | Post 6 · Prezzi | Consiglio: chiudere il mese in 15 minuti | Domande e risposte | Reel 1 rimontato sulle ore | Box domande, Storia 3 |
-| 4 · Conversione | Riepilogo delle tre promesse | Novità del prodotto | Invito finale | Reel 3 | Conto alla rovescia, Storia 3 |
+| 2 · Il prodotto | Post 4 · Ore | Post 5 · Verifica conflitti | Post 7 · Come funziona (carosello) | Reel 2 | Risultati del sondaggio, Storia 3 |
+| 3 · Il prezzo | Post 6 · Prezzi | Post 8 · Fine mese | Post 9 · Domande | Reel 3 | Adesivo domande, Storia 3 |
+| 4 · Conversione | Post 10 · Tre cose | Post 11 · Cosa manca | Post 12 · Invito | Il reel andato meglio, nelle storie | Storia 3 |
 
-Sono già pronti i sei post numerati e le tre storie descritti qui sotto. Gli
-altri contenuti della tabella (carosello, consiglio, domande e risposte,
-riepilogo, novità, invito finale) sono ancora da realizzare.
+Dodici post, tre reel e tre storie sono pronti. Restano da comporre dentro
+Instagram solo le storie con i risultati del sondaggio e con l'adesivo delle
+domande, perché dipendono dalle risposte.
 
 ## Post pronti
 
@@ -168,6 +168,66 @@ Hashtag da usare a rotazione, cinque o sei per post:
 >
 > Cambi piano o disdici quando vuoi. Si parte dal link in bio.
 
+### Post 7 · Come funziona (carosello) — `immagini/post-7-come-funziona-1.png` … `-5.png`
+
+Carica le cinque immagini nell'ordine numerico.
+
+> Dal primo cliente alle ore da fatturare, in tre passi.
+>
+> 1. Crei lo studio: nome, email e password.
+> 2. Apri le pratiche e segni le scadenze, con il nome di chi se ne occupa.
+> 3. Registri le ore mentre lavori e a fine mese le esporti.
+>
+> Salva il post e provalo con la tua prossima pratica. Link in bio.
+
+### Post 8 · Fine mese — `immagini/post-8-fine-mese.png`
+
+> Ricostruire a fine mese le ore di tre settimane fa è un lavoro in più. E
+> qualcosa si perde sempre.
+>
+> Tre abitudini che aiutano, con qualsiasi strumento:
+>
+> 1. Segna le ore il giorno stesso.
+> 2. Scrivi cosa hai fatto, non solo quanto tempo ci hai messo.
+> 3. Rivedi una pratica per volta, poi fattura.
+>
+> Tu quando le segni? Subito, a fine giornata o a fine mese?
+
+### Post 9 · Domande — `immagini/post-9-domande.png`
+
+> Tre risposte veloci.
+>
+> Il piano Solo è gratis? Sì: un utente, fino a cinque pratiche aperte, senza carta.
+> Devo installare qualcosa? No, si apre dal browser.
+> Se disdico un piano a pagamento perdo i dati? No, lo studio torna al piano Solo.
+>
+> Ne hai un'altra? Scrivila qui sotto.
+
+### Post 10 · Tre cose — `immagini/post-10-tre-cose.png`
+
+> Apri Casefile e sai già tre cose: cosa scade, quanto resta da fatturare e
+> se un nome compare già nelle tue pratiche.
+>
+> Quale delle tre ti serve di più?
+
+### Post 11 · Cosa manca — `immagini/post-11-dicci.png`
+
+> Casefile è nuovo e lo diciamo apertamente: ci sono cose che non fa ancora.
+>
+> Stiamo decidendo cosa costruire dopo. Promemoria via email, archivio
+> documenti, calendario: cosa serve prima al tuo studio?
+
+Pubblicalo solo se qualcuno leggerà e risponderà davvero ai commenti.
+
+### Post 12 · Invito — `immagini/post-12-invito.png`
+
+> La prossima volta che accetti un incarico, prova ad aprirlo in Casefile.
+>
+> Un utente, cinque pratiche aperte, nessuna carta. Se fa per te, resti. Se
+> non fa per te, scrivici perché: ci serve.
+>
+> Link in bio.
+
 ## Storie pronte
 
 - **Storia 1 · Lancio** — `immagini/storia-1-lancio.png`. Aggiungi l'adesivo
@@ -178,33 +238,25 @@ Hashtag da usare a rotazione, cinque o sei per post:
 - **Storia 3 · Invito** — `immagini/storia-3-invito.png`. Aggiungi l'adesivo
   con il link; da ripetere ogni settimana.
 
-## Reel
+## Reel pronti
 
-Registrazioni dello schermo con una voce o un testo in sovrimpressione, 20-30
-secondi. Usa uno studio di prova con dati inventati, mai pratiche reali.
+Video verticali 1080×1920 in `video/`, montati dalle schermate vere dell'app
+con dati inventati. Si rigenerano con `node marketing/instagram/reel.js`. Sono
+senza audio: aggiungi la musica in Instagram al momento della pubblicazione.
 
-**Reel 1 · "Una pratica in 30 secondi"**
+**Reel 1 · Come si apre una pratica** — `video/reel-1-apri-una-pratica.mp4` (25 s)
 
-1. (0-3 s) Testo: "Apro una pratica in 30 secondi. Cronometro."
-2. (3-12 s) Aggiungi il cliente, apri la pratica, scrivi controparte e tariffa.
-3. (12-20 s) Aggiungi una scadenza e assegnala.
-4. (20-27 s) Torna al riepilogo: la scadenza è lì.
-5. (27-30 s) Testo: "Gratis per chi lavora da solo. Link in bio."
+> Cliente, pratica, prima scadenza. Tutto qui.
+> Gratis per chi lavora da solo, link in bio.
 
-**Reel 2 · "Il lunedì mattina dello studio"**
+**Reel 2 · Il lunedì mattina** — `video/reel-2-lunedi-mattina.mp4` (21 s)
 
-1. (0-4 s) Testo: "Tre cose che guardo ogni lunedì."
-2. (4-12 s) Riepilogo: scadenze in ritardo e della settimana.
-3. (12-20 s) Pagina Ore: totale da fatturare per pratica.
-4. (20-26 s) Verifica conflitti su un nome nuovo.
-5. (26-30 s) Invito: "Provalo con la tua prossima pratica."
+> Tre cose da guardare prima di aprire le email. Tu da dove inizi il lunedì?
 
-**Reel 3 · "Fine mese senza cercare tra i fogli"**
+**Reel 3 · Fine mese** — `video/reel-3-fine-mese.mp4` (21 s)
 
-1. (0-4 s) Testo: "Fine mese. Cosa fatturo?"
-2. (4-14 s) Pagina Ore, apri una pratica, esporta il CSV.
-3. (14-22 s) Apri il file in Excel, poi "Segna come fatturate".
-4. (22-28 s) Il totale da fatturare torna a zero.
+> Il totale da fatturare, pratica per pratica. Esporti le ore, le segni come
+> fatturate e passi alla prossima.
 
 ## Inserzioni
 

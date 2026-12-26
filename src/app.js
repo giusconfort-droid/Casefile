@@ -82,7 +82,7 @@ function createApp(opts = {}) {
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, '..', 'views'));
 
-  const moneyFmt = new Intl.NumberFormat('it-IT', { style: 'currency', currency });
+  const moneyFmt = new Intl.NumberFormat('it-IT', { style: 'currency', currency, useGrouping: 'always' });
   const dateFmt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   Object.assign(app.locals, {
     PLANS, STATUSES, PRACTICE_AREAS,

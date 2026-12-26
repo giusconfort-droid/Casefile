@@ -271,6 +271,13 @@ th.r:last-child, td.r:last-child { padding-right: 0; }
   .nav-sep { display: none; }
   .sidebar-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 0.75rem; }
   .content { padding: 1.25rem 1rem 3rem; }
+  .rows li { flex-wrap: wrap; row-gap: 0.25rem; }
+  .rows .grow { flex: 1 1 11rem; }
+  .card { padding: 1rem; }
+  .opt { display: none; }
+  table { font-size: 0.875rem; }
+  th, td { padding-right: 0.5rem; }
+  th.r, td.r { padding-left: 0.25rem; }
   .hero { padding: 2.5rem 0 2rem; grid-template-columns: 1fr; gap: 2rem; }
   .mock { transform: none; }
   .band { padding: 1.75rem 1.25rem; }
