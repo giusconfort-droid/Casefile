@@ -80,6 +80,19 @@ CREATE TABLE IF NOT EXISTS notes (
   body TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- Who accepted which version of the legal documents, and when.
+CREATE TABLE IF NOT EXISTS legal_acceptances (
+  id INTEGER PRIMARY KEY,
+  firm_id INTEGER NOT NULL REFERENCES firms(id),
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  version TEXT NOT NULL,
+  accepted_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Erased firms: only their number, so it is never given to someone else.
+CREATE TABLE IF NOT EXISTS deleted_firms (
+  id INTEGER PRIMARY KEY,
+  deleted_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 -- Stripe Connect: one connected account per firm, plus its platform subscription.
 CREATE TABLE IF NOT EXISTS connect_accounts (
   firm_id INTEGER PRIMARY KEY REFERENCES firms(id),
@@ -102,6 +115,7 @@ CREATE INDEX IF NOT EXISTS idx_notes_matter ON notes(matter_id);
 function openDb(path) {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys = ON;');
+  db.exec('PRAGMA secure_delete = ON;'); // overwrite erased records instead of leaving them in free pages
   if (path !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
   // Databases created before billing existed lack these columns.

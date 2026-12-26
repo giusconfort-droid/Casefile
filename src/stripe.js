@@ -36,6 +36,9 @@ function createStripeClient({ secretKey, fetchImpl = fetch, baseUrl = 'https://a
     getCheckoutSession: (sessionId) => call('GET', `/checkout/sessions/${id(sessionId)}`),
     createPortalSession: (params) => call('POST', '/billing_portal/sessions', params),
     getSubscription: (subscriptionId) => call('GET', `/subscriptions/${id(subscriptionId)}`),
+    // Every subscription of the customer that has not ended yet.
+    listSubscriptions: (customerId) => call('GET', `/subscriptions?customer=${id(customerId)}&limit=100`).then((r) => r.data),
+    cancelSubscription: (subscriptionId) => call('DELETE', `/subscriptions/${id(subscriptionId)}`),
     updateSubscription: (subscriptionId, params) => call('POST', `/subscriptions/${id(subscriptionId)}`, params),
   };
 }

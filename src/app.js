@@ -6,6 +6,8 @@ const { PLANS } = require('./plans');
 const { hashPassword, verifyPassword } = require('./passwords');
 const { createStripeClient, verifyWebhookSignature } = require('./stripe');
 const { createConnect } = require('./connect');
+const { loadLegal } = require('./legal');
+const { SHEETS, sheetRows, exportFirm, createFirm, deleteFirm, deleteMatter } = require('./firmdata');
 
 const SESSION_DAYS = 14;
 const STATUSES = ['open', 'pending', 'closed'];
@@ -55,6 +57,11 @@ function csvCell(v) {
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // stop spreadsheets running it as a formula
   return `"${s.replace(/"/g, '""')}"`;
 }
+// Italian spreadsheets expect semicolons and decimal commas; the BOM keeps accents right.
+function sendCsv(res, filename, rows) {
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${filename}"` });
+  res.send(`\uFEFF${rows.map((row) => row.map(csvCell).join(';')).join('\r\n')}\r\n`);
+}
 function safeEqual(a, b) {
   const x = Buffer.from(String(a));
   const y = Buffer.from(String(b));
@@ -64,6 +71,7 @@ function safeEqual(a, b) {
 function createApp(opts = {}) {
   const { dbPath = ':memory:', secureCookies = false, trustProxy = false, currency = 'EUR', appUrl = '', production = false } = opts;
   const db = openDb(dbPath);
+  const legal = loadLegal(opts.legalDir);
 
   // Billing is live only when Stripe is fully configured. Otherwise plan changes
   // are immediate and free (demo mode), except in production, where they are off.
@@ -87,7 +95,7 @@ function createApp(opts = {}) {
   const moneyFmt = new Intl.NumberFormat('it-IT', { style: 'currency', currency, useGrouping: 'always' });
   const dateFmt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   Object.assign(app.locals, {
-    PLANS, STATUSES, PRACTICE_AREAS,
+    PLANS, STATUSES, PRACTICE_AREAS, legal,
     billingLive: Boolean(billing),
     billingDemo: !billing && !production,
     money: (cents) => moneyFmt.format((cents || 0) / 100),
@@ -146,7 +154,16 @@ function createApp(opts = {}) {
     let subscriptionId = null;
     if (event.type === 'checkout.session.completed') subscriptionId = typeof obj.subscription === 'string' ? obj.subscription : obj.subscription?.id;
     else if (String(event.type).startsWith('customer.subscription.')) subscriptionId = obj.id;
-    if (subscriptionId) applySubscription(await billing.client.getSubscription(subscriptionId));
+    if (subscriptionId) {
+      const sub = await billing.client.getSubscription(subscriptionId);
+      // A checkout left open can be paid after the firm was erased: stop it there.
+      const erased = db.get('SELECT 1 FROM deleted_firms WHERE id = ?', Number(sub.metadata?.firm_id) || 0);
+      if (!erased) applySubscription(sub);
+      else if (!['canceled', 'incomplete_expired'].includes(sub.status)) {
+        console.error(`Subscription ${sub.id} belongs to an erased firm: cancelled. Check whether to refund it.`);
+        await billing.client.cancelSubscription(sub.id);
+      }
+    }
     res.json({ received: true });
   });
 
@@ -238,6 +255,16 @@ function createApp(opts = {}) {
 
   connect.mountStore(app);
 
+  // The legal documents, once they are ready (see src/legal.js).
+  for (const [slug, doc] of Object.entries(legal?.docs || {})) {
+    app.get(`/${slug}`, (req, res) => res.render('legal', { doc }));
+  }
+  const acceptedLegal = (body) => body.accept_terms === '1' && body.accept_clauses === '1';
+  const LEGAL_ERROR = 'Per continuare accetta i documenti e approva le clausole indicate.';
+  const recordLegal = (firmId, userId) => db.run('INSERT INTO legal_acceptances (firm_id, user_id, version) VALUES (?, ?, ?)', firmId, userId, legal.version);
+
+  app.get('/deleted', (req, res) => res.render('deleted'));
+
   app.get('/signup', (req, res) => {
     if (req.user) return res.redirect('/app');
     res.render('signup', { error: null, values: {} });
@@ -252,14 +279,16 @@ function createApp(opts = {}) {
     else if (!isEmail(values.email)) error = 'Inserisci un indirizzo email valido.';
     else if (password.length < 10 || password.length > 200) error = 'Scegli una password di almeno 10 caratteri.';
     else if (db.get('SELECT 1 FROM users WHERE email = ?', values.email)) error = 'Questa email ha già un account: accedi.';
+    else if (legal && !acceptedLegal(b)) error = LEGAL_ERROR;
     if (error) return res.status(400).render('signup', { error, values });
 
     const userId = db.tx(() => {
-      const firm = db.run('INSERT INTO firms (name) VALUES (?)', values.firm);
+      const firmId = createFirm(db, values.firm);
       const user = db.run(
         "INSERT INTO users (firm_id, email, name, role, password_hash) VALUES (?, ?, ?, 'owner', ?)",
-        firm.lastInsertRowid, values.email, values.name, hashPassword(password),
+        firmId, values.email, values.name, hashPassword(password),
       );
+      if (legal) recordLegal(firmId, user.lastInsertRowid);
       return user.lastInsertRowid;
     });
     startSession(res, userId);
@@ -309,6 +338,26 @@ function createApp(opts = {}) {
   // ---- the app -----------------------------------------------------------
   const r = express.Router();
   app.use('/app', requireAuth, r);
+
+  // A new version of the documents: the owner accepts it before going on. Leaving
+  // stays possible without accepting: export, erase, cancel the subscription.
+  const mustAccept = (req) => legal && req.user.role === 'owner'
+    && !db.get('SELECT 1 FROM legal_acceptances WHERE firm_id = ? AND version = ?', req.firm.id, legal.version);
+  r.use((req, res, next) => {
+    if (/^\/(legal|account|data|billing(?!\/plan)|connect\/portal)(\/|$)/.test(req.path) || !mustAccept(req)) return next();
+    res.redirect(303, '/app/legal');
+  });
+  r.get('/legal', (req, res) => {
+    if (!mustAccept(req)) return res.redirect('/app');
+    res.render('legal_accept', { nav: '' });
+  });
+  r.post('/legal', requireOwner, (req, res) => {
+    if (!mustAccept(req)) return res.redirect('/app');
+    if (!acceptedLegal(req.body)) { flash(req, 'error', LEGAL_ERROR); return res.redirect('/app/legal'); }
+    recordLegal(req.firm.id, req.user.id);
+    flash(req, 'ok', 'Grazie, accettazione registrata.');
+    res.redirect('/app');
+  });
 
   // Every lookup below is scoped by firm_id: that is the tenant boundary.
   const getClient = (firmId, id) => {
@@ -535,6 +584,18 @@ function createApp(opts = {}) {
     res.redirect(back);
   });
 
+  // Erases the matter with its deadlines, hours and notes.
+  r.post('/matters/:id/delete', requireOwner, (req, res) => {
+    const matter = getMatter(req.firm.id, req.params.id);
+    if (str(req.body.confirm, 20) !== matter.number) {
+      flash(req, 'error', `Pratica non eliminata: per confermare scrivi il suo numero, ${matter.number}.`);
+      return res.redirect(`/app/matters/${matter.id}#delete`);
+    }
+    deleteMatter(db, req.firm.id, matter.id);
+    flash(req, 'ok', `Pratica ${matter.number} eliminata.`);
+    res.redirect('/app/matters');
+  });
+
   // deadlines
   r.post('/matters/:id/deadlines', (req, res) => {
     const matter = getMatter(req.firm.id, req.params.id);
@@ -613,15 +674,13 @@ function createApp(opts = {}) {
         WHERE t.firm_id = ? AND t.matter_id = ? AND t.billable = 1 AND t.billed = 0 ORDER BY t.worked_on, t.id`,
       req.firm.id, matter.id,
     );
-    // Italian spreadsheets expect semicolons and decimal commas.
     const dec = (n) => n.toFixed(2).replace('.', ',');
-    const lines = [['Data', 'Professionista', 'Descrizione', 'Ore', `Tariffa (${currency})`, `Importo (${currency})`].map(csvCell).join(';')];
+    const lines = [['Data', 'Professionista', 'Descrizione', 'Ore', `Tariffa (${currency})`, `Importo (${currency})`]];
     for (const t of rows) {
       lines.push([t.worked_on, t.user_name, t.description, dec(t.minutes / 60), dec(t.rate / 100),
-        dec(Math.round((t.minutes * t.rate) / 60) / 100)].map(csvCell).join(';'));
+        dec(Math.round((t.minutes * t.rate) / 60) / 100)]);
     }
-    res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="da-fatturare-${matter.number}.csv"` });
-    res.send(`\uFEFF${lines.join('\r\n')}\r\n`);
+    sendCsv(res, `da-fatturare-${matter.number}.csv`, lines);
   });
   r.get('/time', (req, res) => {
     const f = req.firm.id;
@@ -646,6 +705,14 @@ function createApp(opts = {}) {
     const body = str(req.body.body, 4000);
     if (body) db.run('INSERT INTO notes (firm_id, matter_id, user_id, body) VALUES (?, ?, ?, ?)', req.firm.id, matter.id, req.user.id, body);
     res.redirect(`/app/matters/${matter.id}#notes`);
+  });
+
+  r.post('/notes/:id/delete', (req, res) => {
+    const note = db.get('SELECT * FROM notes WHERE firm_id = ? AND id = ?', req.firm.id, toId(req.params.id));
+    if (!note) throw httpError(404, 'Nota non trovata.');
+    if (note.user_id !== req.user.id && req.user.role !== 'owner') flash(req, 'error', 'Solo chi l\'ha scritta, o il titolare, può eliminare una nota.');
+    else db.run('DELETE FROM notes WHERE id = ? AND firm_id = ?', note.id, req.firm.id);
+    res.redirect(`/app/matters/${note.matter_id}#notes`);
   });
 
   // conflict check
@@ -789,6 +856,40 @@ function createApp(opts = {}) {
       flash(req, 'ok', 'Password cambiata. Gli altri dispositivi sono stati disconnessi.');
     }
     res.redirect('/app/account');
+  });
+
+  // the firm's data: take it away, or erase everything
+  r.get('/data', requireOwner, (req, res) => res.render('data', { nav: 'data', SHEETS }));
+  r.get('/data/completo.json', requireOwner, (req, res) => {
+    res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': `attachment; filename="casefile-${todayISO()}.json"` });
+    res.send(JSON.stringify(exportFirm(db, req.firm.id), null, 2));
+  });
+  r.get('/data/:sheet.csv', requireOwner, (req, res) => {
+    const { sheet } = req.params;
+    if (!Object.hasOwn(SHEETS, sheet)) throw httpError(404, 'Questa pagina non esiste.');
+    sendCsv(res, `${sheet}-${todayISO()}.csv`, sheetRows(db, sheet, req.firm.id));
+  });
+  r.post('/data/delete', requireOwner, async (req, res) => {
+    const refuse = (text) => { flash(req, 'error', text); res.redirect('/app/data#delete'); };
+    const { password_hash: hash } = db.get('SELECT password_hash FROM users WHERE id = ?', req.user.id);
+    if (str(req.body.confirm, 120) !== req.firm.name) return refuse('Studio non eliminato: il nome scritto non corrisponde.');
+    if (!verifyPassword(String(req.body.password ?? ''), hash)) return refuse('Studio non eliminato: la password non è corretta.');
+    // Stop the payments first. If Stripe does not confirm, nothing is erased,
+    // or the firm would keep paying with no way back in.
+    try {
+      if (req.firm.customerId || req.firm.subscriptionId) {
+        if (!billing) throw new Error('Stripe is not configured, cannot cancel the subscription');
+        const subs = await billing.client.listSubscriptions(req.firm.customerId);
+        for (const sub of subs) if (sub.metadata?.firm_id === String(req.firm.id)) await billing.client.cancelSubscription(sub.id);
+      }
+      await connect.cancelSubscriptions(req.firm.id);
+    } catch (err) {
+      console.error('Firm not erased, subscriptions could not be cancelled', err);
+      return refuse('Studio non eliminato: non è stato possibile chiudere gli abbonamenti su Stripe. Riprova tra poco.');
+    }
+    deleteFirm(db, req.firm.id);
+    setSessionCookie(res, '', 0);
+    res.redirect(303, '/deleted');
   });
 
   // ---- errors ------------------------------------------------------------

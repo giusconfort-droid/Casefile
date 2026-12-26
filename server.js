@@ -11,6 +11,7 @@ const app = createApp({
   secureCookies: production,
   trustProxy: production,
   production,
+  legalDir: path.join(__dirname, 'legal'),
   currency: process.env.CURRENCY || 'EUR',
   // Render sets RENDER_EXTERNAL_URL itself; APP_URL wins once you add your own domain.
   appUrl: (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, ''),

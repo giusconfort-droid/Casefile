@@ -2,6 +2,9 @@
 <footer class="pub-footer">
   <span>Casefile</span>
   <span>Il gestionale per i piccoli studi legali</span>
+  <% if (legal) { %>
+    <nav aria-label="Documenti legali"><a href="/privacy">Privacy</a> · <a href="/condizioni">Condizioni d'uso</a> · <a href="/trattamento-dati">Trattamento dei dati</a></nav>
+  <% } %>
 </footer>
 </body>
 </html>

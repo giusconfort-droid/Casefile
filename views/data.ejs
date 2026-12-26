@@ -1,0 +1,25 @@
+<%- include('partials/app_top', { title: 'Dati dello studio' }) %>
+<header class="page-head"><h1>Dati dello studio</h1></header>
+<section class="card narrow">
+  <h2>Scarica i dati</h2>
+  <p>Un file per ogni elenco, da aprire con Excel:</p>
+  <ul class="rows">
+    <% for (const [name, sheet] of Object.entries(SHEETS)) { %>
+      <li><span class="grow"><%= sheet.label %></span><a href="/app/data/<%= name %>.csv">Scarica CSV</a></li>
+    <% } %>
+  </ul>
+  <p>Oppure <a href="/app/data/completo.json">la copia completa in un solo file (JSON)</a>, utile per passare a un altro programma. Le password non sono incluse.</p>
+  <p class="muted">Vendite e fatture della pagina Incassi restano nel tuo account Stripe.</p>
+</section>
+<section class="card narrow" id="delete">
+  <h2>Elimina lo studio</h2>
+  <p>Cancella subito <strong><%= firm.name %></strong> con tutti i clienti, le pratiche, le scadenze, le ore, le note e gli utenti. <strong>Non si può annullare.</strong> Scarica prima i dati che ti servono.</p>
+  <p>Gli abbonamenti a Casefile si chiudono subito, senza rimborso del periodo in corso. L'eventuale account Stripe degli incassi resta tuo e aperto.</p>
+  <form method="post" action="/app/data/delete" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Scrivi il nome dello studio per confermare <input name="confirm" required maxlength="120" autocomplete="off"></label>
+    <label>La tua password <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn-danger" type="submit">Elimina lo studio per sempre</button>
+  </form>
+</section>
+<%- include('partials/app_bottom') %>

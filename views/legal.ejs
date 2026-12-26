@@ -1,0 +1,7 @@
+<%- include('partials/pub_top', { title: doc.title }) %>
+<article class="legal">
+  <h1><%= doc.title %></h1>
+  <p class="muted">Versione del <%= fmtDate(legal.version) %></p>
+  <%- doc.html %>
+</article>
+<%- include('partials/pub_bottom') %>

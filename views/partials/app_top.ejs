@@ -12,6 +12,7 @@
     <a href="/app/team" <%- nav === 'team' ? 'aria-current="page"' : '' %>>Team</a>
     <a href="/app/connect" <%- nav === 'connect' ? 'aria-current="page"' : '' %>>Incassi</a>
     <a href="/app/billing" <%- nav === 'billing' ? 'aria-current="page"' : '' %>>Piano e abbonamento</a>
+    <% if (user.role === 'owner') { %><a href="/app/data" <%- nav === 'data' ? 'aria-current="page"' : '' %>>Dati dello studio</a><% } %>
   </nav>
   <div class="sidebar-foot">
     <a href="/app/account" <%- nav === 'account' ? 'aria-current="page"' : '' %>><%= user.name %></a>

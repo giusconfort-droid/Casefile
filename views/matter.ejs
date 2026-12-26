@@ -115,6 +115,12 @@
       <article class="note">
         <p><%= n.body %></p>
         <small><%= n.user_name %> · <%= fmtDate(n.created_at) %></small>
+        <% if (n.user_id === user.id || user.role === 'owner') { %>
+          <form method="post" action="/app/notes/<%= n.id %>/delete">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="link quiet" type="submit" aria-label="Elimina la nota del <%= fmtDate(n.created_at) %>">Elimina</button>
+          </form>
+        <% } %>
       </article>
     <% } %>
   </section>
@@ -151,6 +157,14 @@
       <button class="btn" type="submit">Salva pratica</button>
       <% if (matter.closed_on) { %><p class="muted">Chiusa il <%= fmtDate(matter.closed_on) %>.</p><% } %>
     </form>
+    <% if (user.role === 'owner') { %>
+      <form method="post" action="/app/matters/<%= matter.id %>/delete" class="danger-zone stack" id="delete">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <p>Eliminare la pratica cancella anche scadenze, ore (comprese quelle fatturate) e note. Non si può annullare. Se è solo conclusa, impostala come chiusa.</p>
+        <label>Scrivi <%= matter.number %> per confermare <input name="confirm" required maxlength="20" autocomplete="off"></label>
+        <button class="link danger" type="submit">Elimina questa pratica</button>
+      </form>
+    <% } %>
   </section>
 </div>
 <%- include('partials/app_bottom') %>

@@ -290,3 +290,12 @@ th.r:last-child, td.r:last-child { padding-right: 0; }
 .store-desc { flex: 1; }
 .rows + form:not(.inline-form), .inline-form + p { margin-top: 1rem; }
 .wrap { overflow-wrap: anywhere; }
+
+.btn-danger { background: var(--alert); border-color: var(--alert); }
+.btn-danger:hover { background: var(--ink); border-color: var(--ink); }
+.stack label.checkbox { align-items: flex-start; padding-bottom: 0; }
+.stack label.checkbox input { margin-top: 0.3rem; flex: none; }
+.legal { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem; }
+.legal h2 { margin-top: 2rem; }
+.legal table { display: block; overflow-x: auto; }
+.stack .link { justify-self: start; }

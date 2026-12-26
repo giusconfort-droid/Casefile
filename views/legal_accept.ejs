@@ -1,0 +1,12 @@
+<%- include('partials/app_top', { title: 'Documenti aggiornati' }) %>
+<header class="page-head"><h1>Documenti da accettare</h1></header>
+<section class="card narrow">
+  <p>I documenti di Casefile sono in vigore nella versione del <%= fmtDate(legal.version) %>. Per continuare serve l'accettazione del titolare dello studio.</p>
+  <form method="post" action="/app/legal" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+<%- include('partials/legal_checks') %>
+    <button class="btn" type="submit">Accetta e continua</button>
+  </form>
+  <p class="muted">Se non vuoi accettare, puoi <a href="/app/data">scaricare i dati o eliminare lo studio</a> e <a href="/app/billing">gestire l'abbonamento</a>.</p>
+</section>
+<%- include('partials/app_bottom') %>

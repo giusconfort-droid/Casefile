@@ -495,7 +495,15 @@ function createConnect({ db, config, flash, baseUrl, requireOwner, parseMoney })
     });
   }
 
-  return { mountWebhooks, mountApp, mountStore };
+  // Before a firm is erased. Its Stripe account is its own and stays open.
+  async function cancelSubscriptions(firmId) {
+    const row = rowForFirm(firmId);
+    if (!row) return;
+    const { data } = await stripeClient().subscriptions.list({ customer_account: row.account_id, limit: 100 });
+    for (const sub of data) await stripeClient().subscriptions.cancel(sub.id);
+  }
+
+  return { mountWebhooks, mountApp, mountStore, cancelSubscriptions };
 }
 
 module.exports = { createConnect };

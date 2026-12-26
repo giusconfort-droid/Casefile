@@ -66,6 +66,20 @@ Da sapere:
   condizioni d'uso e accordo sul trattamento dei dati, e un ripristino dei
   backup provato almeno una volta.
 
+## Documenti legali
+
+Informativa, condizioni e accordo sul trattamento dei dati compaiono solo quando
+esiste la cartella `legal/`, con quattro file: `versione.txt` (una data, per
+esempio `2027-01-15`), `privacy.html`, `condizioni.html` e
+`trattamento-dati.html` (solo il contenuto, senza `<html>` né titolo principale).
+
+- Da quel momento i documenti sono nel piè di pagina, chi si registra deve
+  accettarli e l'app salva utente, versione e data in `legal_acceptances`.
+- Cambiando `versione.txt`, ogni titolare deve accettare la nuova versione al
+  primo accesso.
+- Se manca un file o resta un campo tra parentesi quadre, l'app non parte: su
+  Render resta online la versione precedente.
+
 ## Pagamenti (Stripe)
 
 I pagamenti sono attivi solo se tutte e quattro le variabili `STRIPE_*` sono
@@ -149,6 +163,9 @@ Come si comporta:
 - `src/db.js` è lo schema, `src/plans.js` limiti e prezzi dei piani,
   `src/stripe.js` le chiamate a Stripe per i piani e il controllo della firma dei
   webhook, `src/connect.js` gli incassi degli studi.
+- `src/firmdata.js` esporta ed elimina i dati di uno studio: una nuova tabella con
+  `firm_id` va aggiunta lì (un test lo controlla). `src/legal.js` legge i
+  documenti legali.
 - `views/` sono i modelli EJS, `public/style.css` l'unico foglio di stile. Non
   c'è JavaScript nel browser.
 - I valori salvati nel database (stati `open`/`pending`/`closed`, ruoli
@@ -167,7 +184,7 @@ le immagini sono in `marketing/instagram/immagini/` e si rigenerano con
 
 - **Email.** Niente recupero password, inviti o promemoria delle scadenze. Il
   titolare imposta a mano la password iniziale di un collaboratore.
-- **Documenti, fatture e calendario.** Le ore da fatturare si esportano solo in CSV.
+- **Documenti, fatture e calendario.** I dati si esportano in CSV e JSON, non si importano.
 - **Scalabilità.** Un solo processo e un solo file SQLite; il limite ai
   tentativi di accesso è in memoria.
 - Le date usano UTC: "in ritardo" scatta alla mezzanotte UTC.
