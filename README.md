@@ -99,7 +99,7 @@ In locale, con la Stripe CLI, un terminale per ciascun webhook (ognuno stampa
 il proprio segreto `whsec_...`):
 
 ```bash
-stripe listen --thin-events 'v2.core.account[requirements].updated,v2.core.account[configuration.merchant].capability_status_updated,v2.core.account[configuration.customer].capability_status_updated' --forward-thin-to localhost:3000/webhooks/connect/accounts
+stripe listen --events 'v2.core.account[requirements].updated,v2.core.account[configuration.merchant].capability_status_updated,v2.core.account[configuration.customer].capability_status_updated' --forward-to localhost:3000/webhooks/connect/accounts
 ```
 
 ```bash
